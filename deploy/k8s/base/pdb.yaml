@@ -1,0 +1,9 @@
+# Node maintenance may evict pods, but never the last ready one.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: de-assistant
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: {app: de-assistant}

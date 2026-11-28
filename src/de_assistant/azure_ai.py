@@ -7,10 +7,13 @@ On Azure the keys come from Key Vault references resolved by the app's managed i
 from __future__ import annotations
 
 import os
+import time
 
 import httpx
 
-AOAI = os.getenv("AZURE_OPENAI_ENDPOINT", "").rstrip("/")
+from . import metrics
+
+AOAI =os.getenv("AZURE_OPENAI_ENDPOINT", "").rstrip("/")
 AOAI_KEY = os.getenv("AZURE_OPENAI_KEY", "")
 CHAT = os.getenv("AZURE_OPENAI_CHAT_DEPLOYMENT", "chat")
 CHAT_MODEL = os.getenv("AZURE_OPENAI_CHAT_MODEL", "gpt-5-mini")
@@ -38,12 +41,16 @@ def embed(texts: list[str]) -> list[list[float]]:
 
 
 def chat(system: str, user: str) -> str:
+    t = time.perf_counter()
     r = httpx.post(f"{AOAI}/openai/deployments/{CHAT}/chat/completions", params={"api-version": AOAI_VER},
                    headers={"api-key": AOAI_KEY}, timeout=120, json={
                        "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
                        "max_completion_tokens": 1500, "reasoning_effort": "minimal"})
     r.raise_for_status()
-    return r.json()["choices"][0]["message"]["content"].strip()
+    body = r.json()
+    usage = body.get("usage") or {}
+    metrics.record_llm("azure-openai", time.perf_counter() - t, usage.get("prompt_tokens"), usage.get("completion_tokens"))
+    return body["choices"][0]["message"]["content"].strip()
 
 
 def _search(method: str, path: str, body: dict | None = None) -> httpx.Response:

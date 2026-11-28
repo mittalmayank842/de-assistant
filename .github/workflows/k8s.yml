@@ -1,0 +1,46 @@
+name: Kubernetes deploy test
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+jobs:
+  kind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build the image
+        uses: docker/build-push-action@v6
+        with: {context: ., load: true, tags: "de-assistant:ci", build-args: "GIT_SHA=${{ github.sha }}"}
+      - name: Create a Kubernetes cluster (kind)
+        uses: helm/kind-action@v1
+        with: {cluster_name: deassist}
+      - name: Load the image into the cluster
+        run: kind load docker-image de-assistant:ci --name deassist
+      - name: Validate the manifests against the API server
+        run: kubectl apply -k deploy/k8s/overlays/ci --dry-run=server
+      - name: Deploy and wait for the rollout
+        run: |
+          kubectl apply -k deploy/k8s/overlays/ci
+          kubectl rollout status deployment/de-assistant --timeout=600s
+          kubectl get deploy,pods,svc,hpa,pdb -o wide
+      - name: Smoke test through the Service
+        run: |
+          kubectl port-forward svc/de-assistant 8080:80 >/tmp/port-forward.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf localhost:8080/health >/dev/null && break; sleep 2; done
+          curl -sf localhost:8080/health | tee /dev/stderr | grep -q '"ok":true'
+          curl -sf -X POST localhost:8080/tools/trace_lineage -H 'content-type: application/json' \
+            -d '{"args": {"table": "gold.daily_metrics"}}' | grep -q upstream
+          curl -sf localhost:8080/metrics | grep -q 'deassist_requests_total{endpoint="/health",status="200"}'
+      - name: Rolling update completes with both replicas ready
+        run: |
+          kubectl set env deployment/de-assistant ROLLOUT_CHECK=${{ github.run_id }}
+          kubectl rollout status deployment/de-assistant --timeout=600s
+          test "$(kubectl get deploy de-assistant -o jsonpath='{.status.readyReplicas}')" = "2"
+      - name: Debug output on failure
+        if: failure()
+        run: |
+          kubectl describe pods -l app=de-assistant | tail -60
+          kubectl logs -l app=de-assistant --tail=80

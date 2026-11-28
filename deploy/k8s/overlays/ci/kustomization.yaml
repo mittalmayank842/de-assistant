@@ -1,0 +1,15 @@
+# CI overlay: run the image built in the same job (loaded into kind), never pulled from a registry.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+images:
+  - name: ghcr.io/mittalmayank842/de-assistant
+    newName: de-assistant
+    newTag: ci
+patches:
+  - target: {kind: Deployment, name: de-assistant}
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/imagePullPolicy
+        value: Never

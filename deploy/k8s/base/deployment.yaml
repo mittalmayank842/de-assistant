@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: de-assistant
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: de-assistant}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxSurge: 1, maxUnavailable: 0}      # a new pod must be ready before an old one stops
+  template:
+    metadata:
+      labels: {app: de-assistant}
+      annotations:                                          # let a Prometheus server find /metrics
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8000"
+        prometheus.io/path: /metrics
+    spec:
+      containers:
+        - name: api
+          image: ghcr.io/mittalmayank842/de-assistant:latest
+          ports:
+            - {name: http, containerPort: 8000}
+          envFrom:
+            - configMapRef: {name: de-assistant-config}
+            - secretRef: {name: de-assistant-secrets, optional: true}
+          resources:
+            requests: {cpu: 250m, memory: 768Mi}
+            limits: {cpu: "1", memory: 1536Mi}
+          startupProbe:                                     # up to 150 s to load models on first start
+            httpGet: {path: /health, port: http}
+            periodSeconds: 5
+            failureThreshold: 30
+          readinessProbe:                                   # only ready pods get traffic from the Service
+            httpGet: {path: /health, port: http}
+            periodSeconds: 10
+          livenessProbe:                                    # restart a pod that stops answering
+            httpGet: {path: /health, port: http}
+            periodSeconds: 20
+            failureThreshold: 3

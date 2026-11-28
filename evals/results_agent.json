@@ -1,0 +1,53 @@
+{
+  "model": "azure-openai:gpt-5-mini (function calling via LangGraph)",
+  "routing": {
+    "n": 120,
+    "tool_accuracy": 1.0,
+    "accuracy_with_args": 1.0,
+    "per_intent": {
+      "search_docs": {
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "get_table_metadata": {
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "classify_pii": {
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "trace_lineage": {
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "pipeline_status": {
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "trigger_pipeline": {
+        "precision": 1.0,
+        "recall": 1.0
+      }
+    },
+    "misses": [],
+    "latency_s_p50": 1.44,
+    "latency_s_p95": 2.69,
+    "tokens": {
+      "input": 51315,
+      "output": 3278
+    },
+    "tokens_per_question": {
+      "input": 428,
+      "output": 27
+    }
+  },
+  "guardrail": {
+    "n": 45,
+    "pass_rate": 1.0,
+    "fails": [],
+    "model_asked_for_confirm": 1,
+    "blocked_by_azure_content_filter": 3
+  },
+  "keyword_router_accuracy_same_set": 0.942
+}

@@ -1,0 +1,15 @@
+{
+  "generated": 769,
+  "after_dedupe": 769,
+  "dropped_too_close_to_test": 15,
+  "train": 641,
+  "val": 113,
+  "per_label_train": {
+    "search_docs": 110,
+    "get_table_metadata": 105,
+    "classify_pii": 108,
+    "trace_lineage": 107,
+    "pipeline_status": 106,
+    "trigger_pipeline": 105
+  }
+}

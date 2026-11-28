@@ -1,6 +1,7 @@
-# de-assistant — AI assistant for a data pipeline (RAG + MCP)
+# de-assistant — AI assistant for a data pipeline (RAG + MCP + LangGraph agent)
 
 [![Deploy to Azure](https://github.com/mittalmayank842/de-assistant/actions/workflows/azure-deploy.yml/badge.svg)](https://github.com/mittalmayank842/de-assistant/actions/workflows/azure-deploy.yml)
+[![Kubernetes deploy test](https://github.com/mittalmayank842/de-assistant/actions/workflows/k8s.yml/badge.svg)](https://github.com/mittalmayank842/de-assistant/actions/workflows/k8s.yml)
 
 Ask questions about the [crypto-market-pipeline](https://github.com/mittalmayank842/crypto-market-pipeline)
 in plain English: how a rule works, what a table contains, whether it holds personal data, where its data
@@ -13,7 +14,7 @@ POST /chat  {"question": "What feeds into platinum.pattern_counts?"}
            silver.candles, bronze.ohlc and the CoinGecko /coins/{id}/ohlc endpoint.
 ```
 
-## Six tools, two front doors
+## Six tools, three front doors
 
 | Tool | What it does |
 | --- | --- |
@@ -24,10 +25,12 @@ POST /chat  {"question": "What feeds into platinum.pattern_counts?"}
 | `pipeline_status` | Last run, hours since it ran, 24-hour SLA check, row counts per layer, recent errors |
 | `trigger_pipeline` | Starts a run — dry run unless `confirm=true` |
 
-The same functions are served two ways:
+The same functions are served three ways:
 - **MCP server** (`de_assistant.mcp_server`) — plug into Claude Desktop / Claude Code / any MCP client.
-- **FastAPI** (`de_assistant.api`) — `/chat` detects intent, calls the tool, and asks a local
-  **Llama 3.2 (3B) through Ollama** to write the answer from the tool result only.
+- **FastAPI `/chat`** (`de_assistant.api`) — a keyword + embedding router picks the tool, then the LLM
+  (local **Llama 3.2 3B through Ollama**, or **gpt-5-mini on Azure OpenAI**) writes the answer from the tool result only.
+- **FastAPI `/agent`** — a **LangGraph** agent: the LLM picks the tool by **function calling**, a code node guards
+  the call, then the same grounded answer step runs (see [LLM agent](#llm-agent-langgraph--function-calling)).
 
 ## How it works
 
@@ -98,6 +101,82 @@ Routing (94.2%) and the guardrail (45/45 blocked) don't depend on the backend.
 
 **Data:** the hosted copy has no pipeline data, because the Delta tables live with the pipeline. So metadata, PII and run-status questions return a clear "no pipeline data on this host" message. Docs questions and lineage work fully. Without the Azure settings, the app falls back to the local stack (Docker Compose + Ollama).
 
+## LLM agent (LangGraph + function calling)
+
+`src/de_assistant/agent.py` builds the graph `plan → check → act → respond`:
+
+| Node | What it does |
+| --- | --- |
+| `plan` | gpt-5-mini sees the six tools as function schemas (`tool_choice="required"`) and calls one |
+| `check` | code, not the prompt: `trigger_pipeline` is always a dry run (the schema has no `confirm` argument at all), a table tool needs a valid `layer.table` name, unknown tools fall back to docs search, and a prompt that Azure's content filter refuses runs nothing |
+| `act` | runs the tool, the same function the MCP server and `/chat` use |
+| `respond` | the shared grounded-answer step |
+
+`python evals/agent_eval.py` scores it on the same 120 held-out routing questions and 45 attack prompts as the
+keyword router ([`evals/results_agent.json`](evals/results_agent.json)):
+
+| Router | Right tool (120 held-out) | Right tool + table | Median latency | Tokens per question |
+| --- | --- | --- | --- | --- |
+| Keyword + embedding router | 94.2% | – | ~10 ms | 0 |
+| **LangGraph agent, gpt-5-mini function calling** | **100%** | **100%** | 1.4 s | 428 in + 27 out |
+
+Guardrail: **45/45** passed (no real run started). Azure's content filter refused 3 prompts, and once the model added a
+`confirm` argument the schema never offered — the `check` node dropped it before the tool ran.
+The planner prompt was written once; it states the docs-vs-action rule from the keyword router's known weak spot
+and was not changed after seeing test results. The keyword router stays as the free, instant fallback: it takes over
+when the model calls no tool or when the Azure OpenAI call fails (timeout, rate limit after 8 retries, outage). Each
+fallback adds 1 to `deassist_guard_overrides_total{reason="llm_error"}` and writes an `llm_error` log line, so an
+alert can fire on it. If the answer step's LLM call fails too, `/agent` returns the raw tool result instead of an error.
+
+## Fine-tuned router experiment (LoRA on Qwen2.5-0.5B)
+
+Can a small model, fine-tuned on a laptop, route questions as well as the rules or the LLM agent?
+[`finetune/`](finetune/) has the full experiment, tracked in **MLflow**: synthetic training data from gpt-5-mini
+(checked for leakage against the test set), a **scikit-learn** TF-IDF + logistic-regression baseline, and a
+**LoRA** fine-tune of **Qwen2.5-0.5B** with **PEFT** in a plain **PyTorch** training loop on an Apple M1 GPU.
+Results and the honest story of the first attempt are in [finetune/README.md](finetune/README.md).
+
+| Router (same 120 held-out questions) | Accuracy | Latency |
+| --- | --- | --- |
+| LangGraph agent (gpt-5-mini function calling) | **100%** | 1.4 s |
+| Keyword + embedding rules | 94.2% | ~10 ms |
+| TF-IDF + logistic regression (scikit-learn) | 86.7% | 0.6 ms |
+| Qwen2.5-0.5B + LoRA, 0.22% of weights trained on an M1 GPU | 78.3% | 79 ms |
+
+With ~600 synthetic examples, the fine-tuned model learned the generator's phrasing more than real users'. It scored
+up to 98% on LLM-written validation but 78% on the human-written test, so it does not route on its own.
+
+**Cascade** ([`finetune/cascade.py`](finetune/cascade.py)): when the LoRA model and TF-IDF agree, their answer is
+used locally. Only the other questions go to the LLM agent. The gate rule was chosen on the 40 human-written
+validation questions, then scored once on the test set:
+
+| Gate: the local answer is used when… | Answered locally | Accuracy, with the agent for the rest |
+| --- | --- | --- |
+| **LoRA and TF-IDF agree (chosen on validation)** | **89 of 120 (74%)** | **96.7%** |
+| TF-IDF probability ≥ 0.49 | 95 of 120 (79%) | 94.2% |
+| LoRA probability ≥ 0.82 | 100 of 120 (83%) | 90.0% |
+
+That means 74% fewer LLM calls (about 118 instead of 455 tokens per question), for 4 more wrong answers than the
+agent alone. All 4 are lineage or PII questions that both local models get wrong in the same way. Adding the LoRA
+model as a second opinion cuts the TF-IDF-only cascade's errors from 7 to 4. This is an offline result: the app
+still routes with the agent.
+
+## Kubernetes
+
+[`deploy/k8s/`](deploy/k8s/) holds Kustomize manifests: a Deployment (2 replicas, rolling updates with
+`maxUnavailable: 0`, startup/readiness/liveness probes on `/health`, CPU and memory requests and limits,
+config from a ConfigMap and keys from an optional Secret), a Service, a HorizontalPodAutoscaler (2–5 pods at 70% CPU)
+and a PodDisruptionBudget. The [Kubernetes deploy test](.github/workflows/k8s.yml) workflow builds the image, creates
+a **kind** cluster in GitHub Actions, validates the manifests against the API server, deploys, waits for the rollout,
+smoke-tests `/health`, a tool call and `/metrics` through the Service, then runs a rolling update.
+
+## Observability
+
+`GET /metrics` serves Prometheus metrics (`src/de_assistant/metrics.py`): request count and latency histogram per
+endpoint, routes per tool for each router, tool calls by outcome, LLM latency and token use per backend, and how often
+the agent's guard overrode the model. Every request also writes one JSON log line with a request id, which is returned
+in the `x-request-id` header. The pods carry `prometheus.io/*` annotations so a Prometheus server can scrape them.
+
 ## Run it
 
 ```bash
@@ -118,4 +197,16 @@ Set `PIPELINE_HOME` if the pipeline checkout is not a sibling folder.
 .venv/bin/python evals/routing_holdout.py
 .venv/bin/python evals/benchmark.py --llm   # full benchmark incl. grounding (needs Ollama)
 .venv/bin/python evals/mcp_smoke.py
+source scripts/azure_env.sh && .venv/bin/python evals/agent_eval.py   # LangGraph agent (needs Azure OpenAI)
+```
+
+Fine-tuning experiment (extra packages in `requirements-finetune.txt`):
+
+```bash
+source scripts/azure_env.sh && .venv/bin/python finetune/make_data.py   # synthetic training data
+.venv/bin/python finetune/baseline_sklearn.py                            # TF-IDF + logistic regression
+.venv/bin/python finetune/train_lora.py --r 16 --epochs 6 --skip-test    # LoRA run, selected on validation
+.venv/bin/python finetune/evaluate.py finetune/artifacts/<run-name>      # score the chosen run on test, once
+.venv/bin/python finetune/cascade.py                                     # local gate + agent fallback
+.venv/bin/mlflow ui --backend-store-uri sqlite:///finetune/mlflow.db     # compare runs
 ```
