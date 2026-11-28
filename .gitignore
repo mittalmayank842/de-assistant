@@ -3,3 +3,8 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .chroma/
+
+# fine-tuning outputs (MLflow store, adapters, model cache)
+finetune/mlflow.db
+finetune/mlartifacts/
+finetune/artifacts/

@@ -36,3 +36,22 @@ def trigger_pipeline(reuse: bool = True, confirm: bool = False) -> dict:
 
 TOOLS = {f.__name__: f for f in
          [search_docs, get_table_metadata, classify_pii, trace_lineage, pipeline_status, trigger_pipeline]}
+
+NO_DATA = ("No pipeline data on this host: the Delta tables and run report live with the pipeline, "
+           "so this tool needs PIPELINE_HOME pointing at a crypto-market-pipeline checkout. "
+           "Docs search and lineage still work.")
+
+
+def run(name: str, args: dict):
+    """Run a tool and count the outcome; on a host without the pipeline's data, say so instead of failing."""
+    from . import config, metrics
+    try:
+        result = TOOLS[name](**args)
+        metrics.TOOL_CALLS.labels(name, "ok").inc()
+        return result
+    except Exception:
+        if not config.LAKE.exists():
+            metrics.TOOL_CALLS.labels(name, "no_data").inc()
+            return {"error": NO_DATA}
+        metrics.TOOL_CALLS.labels(name, "error").inc()
+        raise

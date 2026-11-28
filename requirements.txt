@@ -8,3 +8,6 @@ deltalake
 pyarrow
 numpy
 pytest
+langgraph
+langchain-openai
+prometheus-client

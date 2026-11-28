@@ -1,0 +1,8 @@
+# Extra packages for finetune/ (training and experiment tracking). The API image does not need them.
+torch
+transformers
+peft
+accelerate
+scikit-learn
+mlflow
+sentence-transformers

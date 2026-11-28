@@ -1,0 +1,641 @@
+{"text": "Please explain which exchanges, feeds, or upstream tables feed silver.coins, and what automated tasks (e.g., coin listing pipelines) would break if silver.coins stopped updating.", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Where does silver.candles get its raw input from?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Launch the procedure to refresh platinum.pattern_counts from reconstructed candlesticks now.", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "Which pipelines read gold.daily_metrics and would break if it's missing?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Which dataset is the single source of truth for daily coin metrics and what validation suite must pass before it is published", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Please return the columns and data types, partition columns, current row count, and last operation summary for silver.candles.", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "What is the defined SLA for providing updated price ticks to the bronze.price_history table, and which document outlines the monitoring and alerting thresholds?", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "why would bronze.price_history contain duplicate rows and what de-duplication rule applies", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Can gold.candle_signals be considered containing personal data under GDPR?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Show me failure count from the last run touching platinum.pattern_counts.", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "kick off immediate pipeline run to refresh all gold and platinum tables", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "Is the latest ingestion that targets silver.coins healthy — what was the status of the last run, how many hours ago did it finish, and are we within SLA?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Please confirm if the latest pipeline run to populate gold.candle_signals completed successfully, provide rows written, and highlight any errors or warnings logged during execution.", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Would you launch the ingestion pipeline now and ensure it writes new records to bronze.trending and bronze.price_history as trades come in?", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "Report whether the latest attempt to load data into bronze.price_history succeeded, and if it did succeed, how many rows were inserted or updated?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Did the most recent job writing to gold.candle_signals complete with errors?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "What's the schema and Delta version for bronze.trending?", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "trigger a rerun", "label": "trigger_pipeline", "source": "router-examples"}
+{"text": "Check whether the latest execution writing to silver._quarantine was partial or complete, and report any error messages.", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "gold.candle_signals schema and delta version", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Look into bronze.markets and tell me if there's any PII (emails/phones).", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Which feeds supply data to platinum.pattern_counts?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Where does the data in bronze.ohlc originate from?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "how often is platinum.pattern_counts recomputed and what scheduler is used", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "What feeds into platinum.pattern_counts?", "label": "trace_lineage", "source": "tuning-sets"}
+{"text": "Can you review bronze.trending and advise if any columns contain PII or other privacy-sensitive information like personal contact details?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Run the workflow now to backfill bronze.ohlc for a missing exchange partition.", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "Provide a brief incident-style summary for any errors in the latest run that affected bronze.price_history or bronze.ohlc.", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "How are bad symbols or anomalous prices flagged and routed to silver._quarantine?", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Please run the pipeline immediately to reconcile mismatched records and repopulate silver.daily_prices and bronze.ohlc for the last 24 hours.", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "What are the documented data quality checks applied during the transformation from raw ticks to normalized candles and where are they defined", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Hours since last completion for the job that updates platinum.pattern_counts?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "what is the canonical source of truth for price feeds referenced by silver.daily_prices", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Can you outline the escalation path in the incident playbook if the gold.candle_signals generation job misses its SLA window?", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Kick off a run to push latest ticks into bronze.trending.", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "Launch the run that refreshes gold.daily_metrics using today's upstream feeds straight away.", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "What are the validation rules applied before data lands in silver.candles?", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Which API endpoints and query patterns are recommended for efficient retrieval of time-series data from bronze.ohlc, and where is the sample query library stored?", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Please tell me whether bronze.global contains any fields that could be considered sensitive personal data (like national ID numbers, email addresses, or phone numbers).", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Please check the last run status for bronze.ohlc: did it finish, how many rows were loaded, and are there any error logs from that execution?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Trace the lineage for gold.candle_signals — which bronze tables feed it?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Which document outlines the acceptance tests or data quality checks that must pass before silver.coins is refreshed, and what metrics are captured in gold.daily_metrics to signal freshness?", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Errors or stack traces from the most recent write to gold.candle_signals?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Where in the policy documents is the ownership and on-call rotation for the market data pipeline defined, and what are the expected response time SLAs?", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Which pipelines downstream of gold.candle_signals should alert on failures?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Fire off the job that re-runs silver.candles ingestion with corrected schema immediately.", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "When was gold.daily_metrics last successfully refreshed?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "What upstream producers feed silver.daily_prices?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Please start the pipeline right away to run a full backfill into bronze.price_history and silver.coins for newly onboarded exchanges.", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "Please start the pipeline immediately to re-run daily aggregation and update gold.daily_metrics and silver.daily_prices with recalculated volumes.", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "For bronze.markets, list the real-time feeds and batch jobs that write to it and enumerate downstream alerting, aggregation, or trading signals that assume its availability.", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "For bronze.global, identify the cascading dependencies: which silver and gold tables directly or indirectly perform joins with bronze.global, and what is at risk if a partition is missing?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Describe the provenance of rows in platinum.movers, including any computed inputs from bronze or silver layers, and list downstream alerts that would break if it fails.", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "What happens to a candle whose high is below its open?", "label": "search_docs", "source": "tuning-sets"}
+{"text": "Any failures reported for gold.candle_signals in the current run?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Which pipelines and messages produce the records in platinum.pattern_counts, and which model training jobs or alerts depend on pattern_counts being accurate?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Would you confirm whether platinum.movers contains contact information or other personal identifiers that would require privacy safeguards?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "silver.candles partitions and row count", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Please report the current pipeline health for gold.daily_metrics: last run status, hours since completion, rows loaded, and whether SLA is currently breached.", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Which internal streams populate bronze.global during market hours?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Provide the full column definitions and types for platinum.pattern_counts, plus whether partitions exist and the last operation.", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Is the SLA currently violated for platinum.coin_scorecard?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "I need confirmation on whether gold.candle_signals stores any personal identifiers (for example, email addresses, phone numbers, or social security numbers) that would be considered PII.", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Show me schema for bronze.global", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Detail the data acquisition process for silver.coins: which registries, indexers, or HTML scrapers populate it, and which downstream onboarding flows would fail without current coin metadata?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Show silver.daily_prices schema and datatypes", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Any chance bronze.trending includes personal data or GDPR-protected fields?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Time since last successful run for silver.coins (hours)", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Start the pipeline to update silver.daily_prices this minute.", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "Provide a failure impact analysis for bronze.ohlc: which consumers (models, dashboards, alerts) would give incorrect results or fail if that table had missing time slices.", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Are there phone numbers or PII stored in silver.coins?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Initiate the pipeline to reprocess gold.candle_signals covering the last 48 hours right away.", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "Please kick off the ETL job now to process the delayed feed and ensure bronze.price_history and silver.candles are current.", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "Does platinum.pattern_counts include columns with personal data under GDPR?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Tell me the fields and data types in platinum.movers, the total number of rows, and whether it has partitions.", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Can you list the columns with their data types, the partition keys, the last write operation, and the current version for platinum.coin_scorecard?", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "What breaks downstream if bronze.trending is backfilled incorrectly?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "what's the SLA for delivering updates to bronze.price_history after exchange outages", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "start pipeline and write to bronze.price_history", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "Describe how timezone normalization is handled and documented when merging ticks from exchanges in different zones", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Where do docs specify the definition and calculation method for volatility metrics used across the platform", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "What is the current Delta version of gold.candle_signals?", "label": "get_table_metadata", "source": "tuning-sets"}
+{"text": "What depends on platinum.pattern_counts and which backtests will fail if it is stale?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Confirm the outcome of the latest scheduled run for gold.candle_signals, including success/failure, rows written to the gold table, and any error details.", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "I need to know if there were any errors during the most recent run that writes into bronze.ohlc; summarize any failure messages.", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Could you kick off the pipeline now to reprocess event logs and refresh platinum.pattern_counts and platinum.movers with the corrected event mapping?", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "kick off job to run ETL for platinum.movers and platinum.pattern_counts", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "What feeds are writing into bronze.price_history right now?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Which table or endpoint contains historical, shaped price series intended for ML feature stores, and what transformation rules produce it", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "What are the documented data retention and archival rules for platinum.coin_scorecard, and where can I find the policy controlling purge schedules?", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Show last operation metadata and row count for silver._quarantine.", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Re-run the batch from the existing landed data", "label": "trigger_pipeline", "source": "tuning-sets"}
+{"text": "Where do the docs explain the business rules used to compute platinum.movers, and how are outliers and wash trades filtered before computation?", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Please enumerate columns with data types, mention any partitions, and report the Delta version and row count for bronze.trending.", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Please confirm whether bronze.price_history contains PII such as emails", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Is anything stale on the dashboard?", "label": "pipeline_status", "source": "tuning-sets"}
+{"text": "Quick: what's the row count and columns for silver.candles?", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "When did gold.daily_metrics last finish running, did it encounter errors, and how many rows were inserted or updated?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "What downstream datasets read from bronze.price_history?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "I need to know if the latest ETL run for platinum.pattern_counts succeeded, and if not, include the error summary and the number of rows written before failure.", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Describe the SLA targets and escalation steps for the market data refresh job that merges minute-level ticks into aggregated bars", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Trace silver.daily_prices back to its source", "label": "trace_lineage", "source": "tuning-sets"}
+{"text": "Does bronze.global contain any PII or emails?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "how is volatility calculated", "label": "search_docs", "source": "router-examples"}
+{"text": "Need the data types for each column in gold.daily_metrics.", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "What feeds and processes populate bronze.ohlc, and which downstream jobs depend on its integrity for generating candles?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Are we currently okay with SLA on silver.coins or breached?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "When did gold.daily_metrics last update and is it fresh?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Provide the schema and partitioning for gold.candle_signals, the number of rows, and the last operation metadata including version.", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "show the last run and errors", "label": "pipeline_status", "source": "router-examples"}
+{"text": "If bronze.ohlc breaks, which tables are affected?", "label": "trace_lineage", "source": "tuning-sets"}
+{"text": "Can you verify if silver._quarantine includes any personal data—like names, emails, phone numbers, or IP addresses—that would make it subject to privacy compliance?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Confirm whether the most recent execution that updates bronze.global completed successfully and provide how many rows were processed and any runtime errors.", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "How many rows were loaded into bronze.price_history in the last run?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Is gold.daily_metrics storing personal data subject to privacy regs?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Confirm whether gold.daily_metrics includes personally identifiable fields or privacy-sensitive information that would require protection.", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "I need to trace the origin of the records in bronze.global — which upstream feeds or ingestion jobs populate that table and which downstream processes will fail if it stops receiving data?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Does silver._quarantine keep PII or user contact details?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "I would appreciate the column names and types, the number of records, and the latest Delta version for bronze.global, please.", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Can you launch the pipeline to update platinum.movers now?", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "Do we have PII in bronze.global — names, addresses, or emails?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "How many rows did the latest ETL push into silver.candles?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "How do we version the pipeline code that produces gold.daily_metrics?", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "What's the access control model for querying platinum.movers via API?", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Explain the quarantine logic that writes to silver._quarantine: which validation rules trigger it and which re-ingestion pipelines must read from it to recover bad rows?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Could you examine platinum.coin_scorecard and report whether there are any personally identifiable fields (emails, phone numbers, personal names, or similar)?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Any failed tasks reported in the last pipeline execution for silver._quarantine?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "launch the pipeline to reprocess platinum.movers now", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "What's the partitioning and number of rows in silver.daily_prices?", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "What's the current freshness for silver.candles — how many minutes old?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "start backfill to repopulate gold.daily_metrics for last month", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "Please audit bronze.ohlc to see whether it ever captures personal data or privacy-sensitive attributes.", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Execute the routine now to re-run silver.coins enrichment after the recent mapping change.", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "How many rows did gold.candle_signals get in the latest commit?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "How does the operations guide recommend handling partial failures during aggregation into gold.daily_metrics, and which logs should be checked first?", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Status of the most recent job for bronze.markets", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Can you check whether the table bronze.global contains any personally identifiable information, such as names, email addresses, phone numbers, or other GDPR-sensitive data?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Give me column types and last operation info for gold.daily_metrics.", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Please start the pipeline immediately to reprocess 1-minute bars into bronze.ohlc and then propagate changes to gold.candle_signals and gold.daily_metrics.", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "Map producers and consumers for platinum.pattern_counts: what ingest processes write to it and who breaks if it becomes stale or corrupted?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Where does silver._quarantine receive quarantined rows from which source tables?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "how to request changes to the gold.candle_signals transformation logic per the docs", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "For platinum.coin_scorecard, please enumerate the upstream tables and external feeds it aggregates from, and identify consumers that rely on its aggregated metrics.", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "I need a confirmation about bronze.global: are there any columns that would be considered PII or sensitive under GDPR?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Investigate gold.daily_metrics to determine if it holds personal information that requires GDPR handling.", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Can you explain the end-to-end architecture of our crypto market data pipeline and identify which documentation sections describe ingestion, enrichment, storage, and serving layers?", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Please run the pipeline now and update bronze.price_history.", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "Could you inspect bronze.price_history and tell me if it contains any personally identifiable information, including contact details or identifiers tied to individuals?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Would you check bronze.global and let me know if any columns include sensitive personal data (for example, emails, phone numbers, or national identifiers)?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "schema of silver.coins", "label": "get_table_metadata", "source": "router-examples"}
+{"text": "What is the SLA for the bronze.markets ingestion job and how are violations escalated", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Kick off the job to refresh bronze.price_history immediately.", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "Describe column names/types for bronze.price_history", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Did the most recent job that writes to bronze.price_history succeed, and if there were partial failures, how many rows failed and why?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "re-run the pipeline to populate bronze.ohlc immediately", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "Describe how bronze.price_history is constructed: which partitioning keys, deduplication steps, and feeds contribute, and which historical lookups or reconciliations would break without it.", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Run the process immediately to reprocess platinum.coin_scorecard with revised scoring weights.", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "How many rows were processed in the latest run for platinum.coin_scorecard?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "How is silver.daily_prices assembled from bronze.price_history and external FX feeds, and which model training pipelines require silver.daily_prices to be populated to complete successfully?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Can you trace the lineage for silver._quarantine: what upstream checks place records there, and what cleanup or reprocessing jobs consume that quarantine table?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "reprocess bronze.trending dataset immediately", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "If bronze.markets ingest lags by 4 hours which gold/platinum assets are impacted?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Where is the schedule for nightly recompute of gold.daily_metrics and SLA for completion", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Give me the column names and types for bronze.ohlc and report the number of rows and most recent operation metadata.", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "I need to know if bronze.trending holds PII or other sensitive data (such as emails, phone numbers, government IDs, or user names) that would require privacy controls.", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Execute the job now to re-run silver._quarantine checks and move cleared records to silver.candles.", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "List all columns and types in bronze.price_history, indicate if it's partitioned, and give the latest Delta version and last update time.", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Check platinum.movers for any PII or GDPR-relevant columns.", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Any PII in platinum.coin_scorecard?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "How is provenance tracked from raw messages to platinum.pattern_counts outputs?", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Check the last run for silver._quarantine and tell me whether it succeeded, the count of quarantined rows, and any error summaries associated with that run.", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "bronze.global partitions and last operation", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Confirm whether gold.candle_signals contains any PII or other privacy-relevant data that we should quarantine.", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Is the current pipeline run still in progress or done?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Could you please start the crypto market data pipeline now to ingest raw tick data into bronze.global and bronze.markets tables immediately?", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "Which ingestion streams populate silver.candles and which downstream price analyses or machine learning features would fail in its absence?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "What's the delta version and last operation of silver.coins", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "I need to inspect the structure and types for the bronze.markets dataset plus how many records it currently holds and the latest version number.", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Is the pipeline for platinum.movers currently delayed beyond SLA?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Request the pipeline be executed now to backfill bronze.global for the last 7 days.", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "Launch ETL job: refresh silver.candles and gold.candle_signals now", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "What are the direct upstream producers for bronze.global and which downstream tables die if it's corrupt?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "How do I avoid CoinGecko rate limits?", "label": "search_docs", "source": "tuning-sets"}
+{"text": "Describe the table layout for gold.candle_signals: columns, types, row count, and the most recent operation recorded.", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "I need a dependency graph focused on gold.candle_signals: which bronze-level tables feed into it and which gold/platinum consumers would be affected if it failed?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Summarize the documented approach to managing API schema contracts for downstream clients and how deprecation is communicated", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "I need you to run the pipeline right away to reprocess yesterday's feeds and populate bronze.ohlc and bronze.price_history with the corrected candlestick data.", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "Summarize the runbook for handling a cascading backlog when historical price imports fail for multiple symbols", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "run pipeline now to refresh silver.daily_prices and silver.candles", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "For compliance, confirm whether bronze.global has stored any emails, phone numbers, IP addresses, or other personal data.", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Could you inspect silver.daily_prices and give me the column list with types, partition layout, total rows, and last operation metadata?", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Start the pipeline now and rebuild gold.daily_metrics.", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "Please run the ETL pipeline now to backfill missing OHLC bars into bronze.ohlc and update gold.candle_signals using the new trade corrections.", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "I want the schema and data types for platinum.movers, number of rows, and the current transaction version of the table.", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Did the latest pipeline execution finish successfully for the feeds that populate bronze.markets and bronze.price_history?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Outline every upstream dependency for bronze.ohlc, including time-series aggregators and tick feeds, and state what monitoring alerts to expect if the table stops increasing in row count.", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Explain what data lineage artifacts exist and where to find the lineage for an hourly aggregated price that ended up in the analytics layer", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Kick off the operation to rebuild gold.candle_signals from raw OHLC data right away.", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "which teams own silver._quarantine and what is the handoff process from ingestion team", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Does bronze.ohlc have customer names or user contact details?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "What does the compliance policy say about retaining raw exchange data for bronze.global, and where is the legal retention justification archived?", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Give me column-level types for bronze.price_history, the partition scheme, the row count, and the most recent Delta version number.", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Can you determine if silver.daily_prices includes any personally identifiable information or sensitive data elements that should be treated as PII under privacy laws?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Run the ETL to repopulate platinum.movers — need it now.", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "platinum.coin_scorecard columns and types", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Trigger the pipeline to rebuild bronze.price_history spanning the redeployed data collector now.", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "platinum.movers row count and Delta version", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "SLA breached now for platinum.pattern_counts?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Where do the candle rows in silver.candles come from, which ingest jobs produce them, and which gold or platinum artifacts will be affected if silver.candles halts?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Would you list the columns and types, current row count, and the last update/commit details for silver.candles?", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Could you check bronze.markets specifically for email addresses, phone numbers, or other personally identifiable fields that would make it subject to data protection rules?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Did the last job that populates silver.candles complete successfully, and if there were failures, what were the top error traces?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Kick off the pipeline again", "label": "trigger_pipeline", "source": "tuning-sets"}
+{"text": "did the pipeline run today", "label": "pipeline_status", "source": "router-examples"}
+{"text": "What is the expected schema and semantics of minute OHLC rows and where can I find the authoritative definition", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "For platinum.coin_scorecard, provide a list of upstream transformations that produce its fields and downstream consumers (reports, alerts) that will be affected on schema changes.", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "If silver.daily_prices misses a day which analytics tables ingesters break (names)?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Could you inspect bronze.trending and tell me its columns, data types, partition columns (if any), and the current Delta table version?", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Is the ingestion that populates bronze.markets currently late against its SLA, and what is the hours-since-last-run?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Where do I look in the docs to understand schema evolution policy and how breaking changes are coordinated with consumers", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Why is bronze append-only?", "label": "search_docs", "source": "tuning-sets"}
+{"text": "What are the documented recovery steps if the price ingestion service is down during market hours and data gaps are introduced", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "What's the PII policy for user metadata attached to trades stored anywhere?", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "show lineage for this table", "label": "trace_lineage", "source": "router-examples"}
+{"text": "Assess bronze.trending for the presence of personal identifiers (emails, IP addresses, phone numbers) or other sensitive info.", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Can you identify the runbook instructions for addressing schema drift detected on bronze.markets, including steps to notify stakeholders and perform fixes?", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "run ETL job to backfill bronze.ohlc for missing intervals", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "Tell me the outcome of the last pipeline attempt for platinum.pattern_counts — success, failures, and row count delta.", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Who depends on silver.candles for end-of-day metrics?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Look into bronze.markets and tell me if any columns contain user-identifying information like email, phone, or national ID numbers.", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Fire off the job to reprocess bronze.price_history immediately.", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "Are there email or phone fields in silver.coins table?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "I need to confirm whether the bronze.global table contains any personally identifiable information like emails, phone numbers, or other GDPR-protected fields.", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Can you start the pipeline to reprocess bronze.price_history so I can validate missing ticks?", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "What retry/backoff policy does the ingestion layer use for bronze.ohlc?", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "How big is silver.candles?", "label": "get_table_metadata", "source": "tuning-sets"}
+{"text": "Provide the current row count added by the last execution into silver._quarantine and indicate if it failed or completed.", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Can you kick off the pipeline now to ingest into bronze.global?", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "Does silver.daily_prices include any records that could be classified as personal data or otherwise sensitive under privacy laws?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Does gold.candle_signals hold any sensitive customer info?", "label": "classify_pii", "source": "tuning-sets"}
+{"text": "Kick off a full pipeline run to refill bronze.ohlc.", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "Please determine whether gold.candle_signals contains any personal data or sensitive identifiers that would fall under GDPR or privacy compliance requirements.", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Please kick off the process that rebuilds bronze.ohlc for the past 24 hours immediately.", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "Does silver.coins have any personal data like customer names or emails?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Quick check: any personal data in bronze.global table?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Please kick off the pipeline immediately to rebuild gold.candle_signals for the last 7 days using the latest source files.", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "Any chance bronze.markets has columns with emails, phone, or IP addressed?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Did the most recent ingestion to silver._quarantine complete?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "How many rows were inserted in the last run for bronze.trending?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "I need columns, types, and last commit info for bronze.global.", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "what endpoint serves the latest platinum.movers snapshot and its query params", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Does platinum.coin_scorecard include contact info or other sensitive fields?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Where are the SLAs and SLOs documented for platinum.pattern_counts?", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Which DAG owns the hourly load into silver.daily_prices and who is on-call?", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Please verify whether bronze.ohlc includes personal data (e.g., email addresses, national IDs) or other sensitive identifiers.", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Last successful run timestamp for bronze.markets — and hours since?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Are we currently breaching SLA for gold.daily_metrics?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "what legal or compliance checks apply to storing wallet addresses in silver.coins", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Did the last load to gold.daily_metrics finish successfully and how many rows?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Please inspect silver.candles and advise if it contains any personal or sensitive information, including contact details or personally identifiable fields.", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "When do we move data from bronze.global to bronze.trending and why?", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "run pipeline now to rebuild bronze.global from raw feed", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "Could platinum.pattern_counts be carrying personal identifiers?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Any missing partitions after the most recent load of silver.candles?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Summarize the last run that targeted bronze.price_history: success flag, runtime, and number of rows processed.", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Which raw feed populates silver.candles and which alert handles missing time buckets?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Which services will error if bronze.ohlc lags by 30 minutes?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Where is the cadence and dependency graph of scheduled jobs described, and how do I find the job that generates candle signals", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Is the current system breaching the freshness SLA for bronze.markets right now, and how many hours late is it if so?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "If bronze.markets stops receiving updates, what downstream jobs break?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Describe the PII policy for any user metadata stored in silver.coins or platinum.coin_scorecard", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Does silver._quarantine include emails, phone numbers, or other PII?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Can you launch the pipeline now to reprocess the last hour of ticks and ensure bronze.global, bronze.markets, and silver.candles are consistent?", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "Launch the ETL now to refresh gold.daily_metrics and signals.", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "start process to reprocess platinum.coin_scorecard with new weights", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "silver._quarantine rowcount and last operation", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "how are schema changes validated before deploying to bronze.global and gold layers", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Could you kick off the processing pipeline now to backfill missing records in bronze.price_history and silver.daily_prices for the past 48 hours?", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "Report the schema, partition keys, and Delta version for bronze.global and include the table's row count and last operation type.", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "broken: bronze.global not updating which services go down?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Confirm the data sources that feed platinum.coin_scorecard.", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Review silver._quarantine and confirm whether the quarantined records include personal information like emails or phone numbers.", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Which upstream feeds write to bronze.ohlc and what happens if they drop packets?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Create a dependency checklist for bronze.trending showing every downstream dataset and job that reads from it, so I can prioritize remediation if it fails.", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Where in the runbook are the scheduled batch jobs for bronze.markets described, and what are the documented retry and backoff policies for those jobs?", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "How does the documentation specify deduplication should be handled for inputs feeding bronze.global versus bronze.ohlc, and why are the two approaches different?", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Please verify whether bronze.price_history has any entries that are linked to an identifiable person (such as emails, phone numbers, usernames, or IP addresses).", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Start the pipeline to reprocess silver.daily_prices now.", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "What's the schema and last operation metadata for platinum.coin_scorecard?", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Has the latest pipeline run for the crypto market data completed successfully, and if not, what errors occurred during the most recent run that loaded into bronze.markets?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Please provide the column names and types, partition columns, Delta table version, and current number of rows for bronze.global.", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Can you run the pipeline now to kick off reprocessing of yesterday's trades and update bronze.trending, gold.candle_signals, and platinum.coin_scorecard?", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "How many hours have passed since the last successful ingestion into bronze.global, and did the last attempt fail?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "What security controls and encryption standards are mandated in the docs for data at rest for tables such as bronze.price_history and platinum.pattern_counts?", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Can you check silver.coins for the presence of personal data (emails, phone numbers, IP addresses) or GDPR-relevant fields?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "What are the fields and types in platinum.coin_scorecard, the current version number, and the last committed operation?", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "please start pipeline to reprocess silver._quarantine records", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "If platinum.movers is empty, what upstream table likely stopped ingesting?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "How many hours since the last successful load into bronze.price_history?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Check platinum.coin_scorecard for any stored PII—things like full names, email addresses, phone numbers, or national identifiers.", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Show me the Delta version and last operation for silver._quarantine.", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Can you point me to the section that explains how the pipeline tags schema versions for silver.daily_prices, and why versioning matters for downstream consumers?", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "How many rows were loaded into platinum.coin_scorecard in the last pipeline execution, and was the load fully successful?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "kick off immediate run to rebuild bronze.global and bronze.trending", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "Can you summarize the documented best practices for designing downstream-facing APIs that serve gold.daily_metrics and platinum.pattern_counts, including pagination and caching guidance?", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Confirm whether the latest feed into bronze.trending succeeded; if it failed, provide the error summary and timestamp.", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "How many rows in gold.candle_signals and what's the last operation?", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "List column names, data types, and partitions for silver.coins.", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Could you start the pipeline now to replay the ingestion from midnight and repopulate bronze.ohlc and gold.daily_metrics?", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "why would gold.candle_signals be out of sync with silver.candles according to runbooks", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Can you re-run the pipeline now to refresh platinum.coin_scorecard and platinum.movers with today's latest metrics?", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "Start the data pipeline immediately to populate bronze.ohlc.", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "Start the ETL pipeline now and push the cleaned candle data into silver.candles and gold.daily_metrics without delay.", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "What's the schema for bronze.global? I need column names and types.", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Which upstream streams or batch jobs feed bronze.trending, and what downstream analytic modules would fail if bronze.trending had stale data?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "I need the structural details for silver.coins — column names, types, any partitions, total rows, and the current version.", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Help me map dependencies for bronze.markets: what sources write into it and what reports or aggregation tables consume it such that a break would cause downstream outages?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Trigger a fresh run of the pipeline", "label": "trigger_pipeline", "source": "tuning-sets"}
+{"text": "Data freshness for silver.daily_prices — how old is the latest record?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Please describe the documented pipeline for computing coin-level scorecards in platinum.coin_scorecard and list the upstream tables that feed it.", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Does platinum.coin_scorecard contain identifiable user contact info?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "What's the partition scheme for bronze.markets and how many partitions exist?", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Give me the column types of platinum.movers", "label": "get_table_metadata", "source": "tuning-sets"}
+{"text": "Could you please show me the schema, including column names and data types, plus the current row count and Delta table version for bronze.global?", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Which ingestion connectors feed bronze.trending (for example Twitter stream, on-chain metrics, or community signals), and which data products rely on trending to drive prioritization?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Any alerts triggered during the latest run affecting silver._quarantine?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Has the pipeline run that populates bronze.trending completed successfully in the last scheduled window, and how long since the final successful run?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Please provide the status of the most recent load into bronze.ohlc, including whether it completed, the number of rows loaded, and any recorded exceptions.", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Detail the producers of silver.candles and enumerate which downstream trading algorithms, backtests, or visualizations depend on those candle records.", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "How does the documentation instruct handling schema drift on the raw feed side, and what automated mitigations are in place", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Could you give me the schema, data types, partition keys, row count, and last operation details for bronze.markets?", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "why do we backfill bronze.ohlc and what constraints must backfill jobs honor", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Where are the retention windows and cold storage rules specified for minute and daily aggregates, and how are they implemented across layers", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Which source tables write into silver.candles and what happens downstream if it's missing data?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "silver.coins partitions, row count and delta version", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Are there personal emails or phone numbers in bronze.trending?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Show me rows loaded in the last run for platinum.movers.", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Why do we quarantine rows into silver._quarantine and what are the criteria?", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Which monitoring dashboards track bronze.price_history throughput and error rates?", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Explain what the platinum layer is for", "label": "search_docs", "source": "tuning-sets"}
+{"text": "Can you start the pipeline now to rebuild gold.candle_signals and gold.daily_metrics after we've changed the smoothing parameters?", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "How often does the ETL job refresh bronze.price_history and what's the schedule?", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Review bronze.trending and tell me whether it holds any GDPR-sensitive attributes like IP addresses or personal contact info.", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Start the task that updates bronze.trending with the newest social signals without delay.", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "what are the retention and purge rules for silver._quarantine records", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "what privacy controls are documented for exporting data from platinum.coin_scorecard", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "I would like the column definitions with data types, total rows, partitioning scheme, and Delta version for silver.coins.", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "What's the policy on personal data in shared tables?", "label": "search_docs", "source": "tuning-sets"}
+{"text": "Would you start the pipeline now to reprocess the latest exchange snapshots and write updated entries to bronze.global and bronze.markets?", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "re-run ingestion to correct bronze.ohlc candle boundaries", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "Are we within SLA right now?", "label": "pipeline_status", "source": "tuning-sets"}
+{"text": "Show me the schema for bronze.trending", "label": "get_table_metadata", "source": "tuning-sets"}
+{"text": "Is silver.daily_prices free of personal data or does it include emails?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "What upstream topics produce rows for bronze.markets?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "How do we handle feeds that change tick format before they reach bronze.markets?", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Does gold.candle_signals contain any personal identifiers (names, emails, phone numbers) or other sensitive user data?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Please list the data sources and ingest jobs that write into bronze.markets, and explain which of these sources would cause missing market snapshots if they stopped delivering.", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "I need to know if platinum.movers carries any sensitive personal data (PII) or records that would trigger GDPR obligations.", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "When did the ingestion feeding silver.daily_prices last complete, and did it exit with an error code?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "I need the full column schema with types, number of rows, and details of the last operation on platinum.pattern_counts, please.", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Can you start the job that re-ingests silver.daily_prices and corrects timezone offsets immediately?", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "Tell me the Delta version and last commit message for platinum.movers.", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "check silver.coins for PII", "label": "classify_pii", "source": "router-examples"}
+{"text": "Provide column definitions and storage partitioning for silver.coins, plus the total rows and last modification time.", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Which processes depend on silver.coins and would alert if it is empty?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "How many hours since bronze.trending was last populated", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Where to find the schema evolution policy impacting gold.daily_metrics and migration steps", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Is platinum.pattern_counts holding GDPR-regulated personal data?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "What's the retention policy for bronze.global and how is cold storage handled?", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "According to the design docs, what transformation rules are applied to raw exchange feeds before writing to bronze.price_history, and where is the schema mapping recorded?", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Would you please verify whether platinum.coin_scorecard contains any PII (for example, names, emails, phone numbers, or user IDs) that could implicate privacy rules?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Give me delta version and schema of platinum.movers", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Start a pipeline run to ingest into bronze.trending right away.", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "How is schema evolution managed for gold.daily_metrics without breaking consumers?", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Give me the schema for silver.candles, the partitioning strategy, the row count, and the latest Delta version ID.", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Is the pipeline currently up to date for platinum.movers: when did the last successful run occur, how many hours since it ran, and how many rows were produced?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "How many rows are in bronze.price_history and what's its latest Delta version?", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Which downstream tables read gold.candle_signals?", "label": "trace_lineage", "source": "tuning-sets"}
+{"text": "Where does the data in bronze.global originate from and which feeds populate it?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "How many rows in bronze.markets and what are the columns", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Who produces bronze.markets rows and which ingest job is the source?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "What is the documented frequency and justification for the job that populates bronze.trending, and where is the cron schedule recorded?", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Could you examine platinum.pattern_counts and tell me if there are any fields that contain personal information (emails, phone numbers, or other PII)?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Audit the sources for platinum.movers and identify which dashboards, notifications, or further aggregates would be impacted if its updates ceased.", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Provide schema information for bronze.markets along with partition columns (if present), row count, and last operation type.", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Any partial loads or aborted transactions in the latest run on bronze.price_history?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Trace the lineage for gold.daily_metrics: which upstream tables or feeds populate it and what downstream alerts or scoring logic would stop working on failure?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "silver.daily_prices last operation and schema", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Report the column schema for bronze.trending, its partition keys if any, and the number of records currently stored.", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "where are onboarding docs for new engineers to understand platinum.pattern_counts logic", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Can you confirm whether the most recent run that writes to gold.daily_metrics finished successfully and report the number of rows loaded in that run?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Show errors from the latest run", "label": "pipeline_status", "source": "tuning-sets"}
+{"text": "Analyze platinum.pattern_counts: which bronze or gold tables populate it and which downstream analytics assume its availability for periodic jobs?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Start the crypto pipeline now", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "how is source provenance tracked for rows in bronze.price_history", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Would you launch the data pipeline now to reprocess streamed trades with the updated parser and output to bronze.global and silver.candles?", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "Outline the policy on handling personally identifiable information that may appear in exchange metadata captured during ingestion", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "How many rows in silver.coins and what's the latest operation (merge/append/etc)?", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Execute the pipeline to re-run silver.daily_prices aggregation using corrected price sources immediately.", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "Which tables would break if silver.coins changed?", "label": "trace_lineage", "source": "tuning-sets"}
+{"text": "How many rows in bronze.trending today?", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "What's the runbook for a failed transform that writes to silver.coins?", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "I need to know the data types and names of every field in bronze.global and the table's row count and latest operation detail.", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Scan silver.daily_prices for privacy issues", "label": "classify_pii", "source": "tuning-sets"}
+{"text": "platinum.coin_scorecard last operation and row count", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Would you verify whether silver.coins has any columns with PII, such as user names, email addresses, phone numbers, or other data that would trigger privacy concerns?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Could platinum.movers contain emails, phone numbers, or other PII?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "I want the full schema for bronze.price_history, its current Delta version, and the timestamp of the last write operation.", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Launch the pipeline to refresh gold.daily_metrics now.", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "delta version of bronze.ohlc and its last operation", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "What's the current freshness of data in bronze.global and how many hours have elapsed since the last ingestion?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Check if silver.coins contains names or personal identifiers under GDPR.", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Tell me the columns and data types for bronze.ohlc, whether it's partitioned, and the version number of the table.", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Reprocess the last landed batch", "label": "trigger_pipeline", "source": "tuning-sets"}
+{"text": "Which tables and rules are referenced in the docs for identifying and removing wash trades or internal matching artifacts", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Any errors in the latest pipeline run?", "label": "pipeline_status", "source": "tuning-sets"}
+{"text": "Are there names or emails in bronze.price_history?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Tell me how many rows were appended to bronze.price_history in the last run and whether that run completed without exceptions.", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "kick off full pipeline to update platinum.pattern_counts", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "Summarize the schema for gold.daily_metrics with each column's type, plus the Delta version and last operation timestamp.", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "List the columns and their types for gold.candle_signals and indicate row count and last operation type (e.g., write/merge).", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Show the processing layers and flow from bronze.markets to platinum.movers.", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "is there any sensitive or personal information", "label": "classify_pii", "source": "router-examples"}
+{"text": "launch pipeline to rebuild bronze.price_history from raw logs", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "Tell me column list and types for silver._quarantine", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Where is the runbook for gold.candle_signals and what are the first triage steps for missing candles", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "please run the pipeline to refresh gold.daily_metrics", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "What are the retention and purge rules for bronze.ohlc historical partitions?", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Is the SLA being violated right now for the job that loads silver.candles from upstream sources?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Which ingest pipelines write to bronze.markets realtime vs batch and who consumes each?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Does silver.daily_prices include personally identifiable columns?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Explain the end-to-end lineage for gold.candle_signals: which bronze tables and feeds are upstream, and what downstream endpoints consume the signals?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Has the most recent ingestion for bronze.markets finished successfully, and if not, what are the failure messages and how many rows did it process before failing?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Could you give me the table schema, data types, approximate row count, and the most recent Delta transaction for platinum.movers?", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Verify if silver.candles stores any forms of PII such as contact details, names, or government IDs.", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Is the current state of the pipeline healthy right now — are we breaching the SLA for data delivery for bronze.price_history?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Can you show the schema (including nested structures), partitioning info, row count, and the most recent Delta operation for silver.daily_prices?", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "List the feeds that write into silver.coins.", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "How many hours have elapsed since the last scheduled ingestion executed that writes rows to bronze.global and did that job succeed?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Which candlestick patterns do we detect?", "label": "search_docs", "source": "tuning-sets"}
+{"text": "Would you inspect bronze.ohlc to confirm whether it contains any user identifiers or contact information that could be classified as personal data?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Would you show the schema and types, the approximate number of rows, and the most recent Delta operation for bronze.price_history?", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Did the latest ETL to silver.coins succeed or fail?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Please run the pipeline now to update gold.candle_signals.", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "Were there any error traces in the latest execution affecting bronze.ohlc; if so, give a brief summary and the time of occurrence.", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Could you start the pipeline now to re-run the historical aggregation job and refresh platinum.movers and platinum.coin_scorecard for the month?", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "For silver._quarantine, explain which upstream validations push rows there and which recovery/inspection pipelines expect data to arrive so they can run.", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Is there any GDPR-sensitive personal data in bronze.markets table?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "explain the data quality rules", "label": "search_docs", "source": "router-examples"}
+{"text": "Run a PII scan on bronze.markets", "label": "classify_pii", "source": "tuning-sets"}
+{"text": "hours since the last pipeline run", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Last run status for bronze.price_history was success or fail?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Describe the ingestion pipeline for bronze.ohlc, including the feeds that supply its rows and the downstream assets that would be impacted if those rows went missing.", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "What is the source of truth for silver.daily_prices, which ingestion steps populate it, and which downstream systems (reporting, models) would show incorrect outputs if it became incomplete?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Kick off the workflow to re-ingest silver.coins with updated token metadata without waiting.", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "Is there an ongoing SLA breach for the gold.candle_signals update task, and how long has it been overdue?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Did the last job that loaded silver.daily_prices produce any errors?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "What upstream feed failures would affect platinum.coin_scorecard calculations?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Please check gold.daily_metrics and let me know if any of its columns contain personal or sensitive data governed by GDPR or other privacy laws.", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "what's the documented failure remediation for platinum.coin_scorecard anomalies", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "what should I do on a 429 error", "label": "search_docs", "source": "router-examples"}
+{"text": "Can you return the schema (names and types), any partitioning information, the Delta table version, and row count for silver.coins?", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Why do we keep rows in quarantine instead of dropping them?", "label": "search_docs", "source": "tuning-sets"}
+{"text": "Trace lineage for platinum.coin_scorecard back to the raw feeds - what table(s) feed it?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Launch the pipeline to reprocess silver.candles now.", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "Would you confirm whether bronze.ohlc includes any user-specific or sensitive fields that could be considered personal data under privacy laws?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Is gold.daily_metrics free of personal data and privacy-sensitive fields?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Report recent run failures for bronze.markets including counts", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Re-run the pipeline to repopulate platinum.coin_scorecard ASAP.", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "Was there a failure in the most recent load to silver._quarantine, and if so, how many rows were quarantined and what errors were recorded?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Trigger the ETL job to reprocess bronze.markets right away.", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "Where are the transformation and enrichment rules for computing platinum.pattern_counts described, and which source tables are referenced in that document?", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "What's the policy for injecting test data into bronze.trending or platinum.movers?", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Please confirm whether platinum.movers includes any personal data or sensitive information tied to identifiable individuals, such as contact details or government identifiers.", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Does bronze.global contain PII like emails or phone numbers?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Can you check if bronze.markets has personal data like phone numbers or GDPR-covered info?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "If gold.candle_signals fails to update, what downstream jobs break?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Check the current pipeline health for silver.candles: last run status, errors if any, and hours since completion.", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Which downstream data products would produce incorrect outputs if bronze.markets received duplicate records or inconsistent timestamps?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "If silver._quarantine has bad records, which reports will fail?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Please verify platinum.pattern_counts for any columns that could be classified as PII or sensitive personal data.", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Can you point me to the runbook for incident response when gold.candle_signals stops updating?", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "What are the ownership and access control policies for production data tables, and which table names are listed as examples in the docs", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Which runbook describes the steps to quarantine and remediate anomalous rows detected in silver._quarantine, and what criteria trigger quarantine?", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "re-run pipeline to rehydrate bronze.price_history for past 7 days", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "If bronze.markets receives duplicate records, what downstream tables are impacted?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "What’s the status of the latest ingestion job to silver.daily_prices?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Give me column list + types for platinum.coin_scorecard.", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Is the data fresh today?", "label": "pipeline_status", "source": "tuning-sets"}
+{"text": "Does bronze.ohlc store user identifiers or other personal info?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Do silver.candles rows include any personal user information?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Describe the feed patterns into silver.daily_prices, including batch or streaming sources, and list the downstream dashboards and alerting rules that would break without it.", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Please report the schema (columns and types), partitioning layout, Delta version, and number of rows for gold.daily_metrics.", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Can you tell me the column definitions, types, partitioning, and the last operation (commit message or operation type) for bronze.ohlc?", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Please provide the full schema with data types, the number of rows, and the Delta version history head for bronze.ohlc.", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Did the latest pipeline run finish OK for bronze.markets?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Describe the structure of silver._quarantine, how many records are quarantined, and the latest version ID.", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Explain how the pipeline marks and handles out-of-order or late-arriving trades and which quarantine table is used for such records", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Can you inspect platinum.pattern_counts and report its column list and types, any partitions, row count, and last operation metadata?", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Last run status for bronze.global — success, failed, or running?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Is SLA breached right now for the crypto ETL?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Where does silver.candles get its data?", "label": "trace_lineage", "source": "tuning-sets"}
+{"text": "Could bronze.trending contain emails or other PII?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Would you check silver.candles for any personally identifiable information or personally linked identifiers that could fall under data protection laws?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Is platinum.pattern_counts free of personal data, or does it contain emails, IPs, or other privacy-sensitive items?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "kick off ingestion to populate silver.coins asap", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "Explain the procedure in the docs for promoting a dataset from the silver layer to gold, including approval gates and validation steps", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "columns and datatypes in bronze.price_history", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Current freshness (minutes) of data in bronze.trending?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Could you examine silver.daily_prices and tell me if any fields contain PII, such as contact details or personally identifying numbers?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Hours since last run for silver.daily_prices?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Please tell me whether the most recent ETL execution finished without failures and provide the error messages from the last run for bronze.ohlc.", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Which document describes the schema evolution strategy for the silver.candles table and the recommended process to add a new column safely?", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Start the operation immediately to reprocess bronze.global metadata for recently onboarded venues.", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "I want to know if silver.daily_prices holds any personal identifiers or GDPR-sensitive attributes in any column.", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Can you kick off the pipeline to reprocess silver._quarantine?", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "Please start the ingestion pipeline to refresh silver.coins.", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "Explain the flow of data into silver.daily_prices: what feeds it and what downstream metrics, backtests, or reports will be affected if it lags.", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Identify all producers and consumers of platinum.movers and describe what parts of the stack (UI, ML, reports) would lose functionality if its feed failed.", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Document the origin and consumers of silver.coins so I can understand what breaks in consumer apps and downstream ETL if it receives malformed data or no updates.", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "how does the pipeline handle late-arriving ticks for bronze.ohlc and what reprocessing rules exist", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Please provide the schema, column data types, partitioning details, current Delta version, and the number of records for platinum.movers.", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Is gold.daily_metrics holding user-level PII or sensitive demographics?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Which tick aggregators and deduplication processes are responsible for silver.candles, and what downstream signal-generation jobs will fail or degrade if candle ingestion lags?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Trigger the pipeline to rebuild platinum.coin_scorecard ASAP.", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "Which upstream stream feeds bronze.ohlc and which alert should fire on schema drift?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Explain the alerting thresholds for delayed upstream feeds affecting bronze.markets.", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "If silver._quarantine grows large, which SLA is violated and which consumers fail?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Need row count, Delta version, and partitions for bronze.markets.", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Can you start the ad-hoc pipeline to refresh platinum.movers for a manual QA pass right now?", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "does this table contain personal data", "label": "classify_pii", "source": "router-examples"}
+{"text": "Could you list the schema and types for silver._quarantine, describe its partitions if present, and give the latest Delta version and row count?", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Please provide the schema, data types, partition columns if present, and the Delta version for silver._quarantine.", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Did the latest ingestion into bronze.ohlc complete or timeout?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Please launch the data pipeline now and trigger a full rebuild of platinum.pattern_counts and platinum.movers using the new labeling rules.", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "Can you tell me exactly which upstream data feeds populate the bronze.global table and which systems are responsible for delivering each feed?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Report the status of the most recent job that targets gold.candle_signals — did it succeed, and are there any outstanding errors?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Does bronze.price_history store anything that would be considered PII?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Launch the job now to regenerate gold.candle_signals after a fix to the indicator logic.", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "Was there an exception in the latest run writing to platinum.coin_scorecard?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "List the fields in silver.daily_prices", "label": "get_table_metadata", "source": "tuning-sets"}
+{"text": "start pipeline: process new batches into bronze.markets", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "Rowcount + partitions for bronze.trending", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "What's the schema for platinum.movers and its partitioning?", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Initiate the job to reprocess platinum.pattern_counts so we capture corrected pattern thresholds now.", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "run job to reprocess silver._quarantine and move valid rows", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "Did the most recent job that writes to bronze.trending finish with warnings or errors, and how many rows did it write?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Does gold.daily_metrics hold user emails, IPs, or other PII?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Is silver._quarantine a store of personal data or only technical logs?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "kick off reprocessing of platinum.coin_scorecard for current week", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "Please verify whether bronze.markets contains any user-contact information or other personally identifiable details that would trigger GDPR obligations.", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Confirm whether bronze.ohlc holds personal data such as emails or national IDs.", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Does bronze.price_history store names, emails, or other personal identifiers?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Does silver.daily_prices include client emails, phone numbers, or other PII?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "If bronze.markets experiences partial data loss for a specific exchange, which downstream tables (name the ones from gold and platinum) would show inconsistencies, and what checks can detect this?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "What downstream tables consume bronze.price_history and what pipelines would fail if it goes stale?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "last run errors in bronze.ohlc?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "What are columns and types in platinum.pattern_counts", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "I need the column list, their types, partitioning details, and the latest operation metadata for bronze.markets; can you provide that information?", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Re-run the ingestion pipeline to update bronze.markets now.", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "I'd like you to run the pipeline immediately to regenerate bronze.ohlc and gold.candle_signals for the previous week's anomalies.", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "I want to know if bronze.price_history ever records user-specific information or any fields subject to privacy regulations.", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Show the schema for platinum.pattern_counts, the active Delta version, and whether there are any partition columns.", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Start the rebuild of bronze.trending so we can recalc rankings from the new social feed right away.", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "Map the entire upstream/downstream chain for silver.coins so I can see which ingestion jobs write it and which downstream services would misbehave if it were empty.", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "What's the escalation path when gold.candle_signals misses its SLA?", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Which consumers depend on silver.daily_prices and how do we coordinate breaking changes?", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "What's the row count and partition columns for bronze.trending?", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Trigger the job to run and update platinum.pattern_counts.", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "Please initiate the workflow to reprocess platinum.coin_scorecard for the current month now.", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "If bronze.global were to be delayed by an hour, which downstream tables (name at least the immediate ones) and dependent processes would be most impacted?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "how are alerts prioritized when gold.daily_metrics misses its SLA", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "start real-time job to update silver.daily_prices now", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "Which aggregation windows and upstream feeds feed platinum.coin_scorecard, and what downstream publication processes (email reports, API endpoints) would deliver stale information if it fails?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Could you give me the schema, including nested column types if any, the total rows, and the last write operation for gold.candle_signals?", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Please trigger the backfill to populate bronze.price_history for the missing 6-hour window now.", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "Has the pipeline stage producing platinum.movers completed successfully in its latest run, and how many rows were produced?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "For the pipeline producing bronze.ohlc, report last-run success/failure, rows written, and whether there's an active SLA breach.", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Any PII like email_address or phone_number in platinum.movers?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Does platinum.pattern_counts contain privacy-sensitive data like emails or national IDs?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "describe the table", "label": "get_table_metadata", "source": "router-examples"}
+{"text": "Please determine whether silver._quarantine contains any personal identifiers or sensitive user information.", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Provide the documented steps for reprocessing an entire symbol's history from raw to silver after fixing a transformation bug", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "How do we detect and handle duplicate ticks in bronze.price_history?", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Are there any PII fields in silver.candles, such as contact info or user identifiers that are linked to individuals?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Which API endpoints expose platinum.movers and what rate limits are documented", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Do tables gold.candle_signals store any personally identifiable information?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Check whether the run that populates platinum.movers is still in progress or finished; if finished, did it finish cleanly?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "I need a detailed description of where the rows in bronze.price_history originate, including the producers, APIs, or stream topics involved.", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Please kick off the pipeline immediately to ingest a corrected CSV dump and move invalid rows into silver._quarantine while updating bronze.price_history.", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "Trace inputs to platinum.movers — which bronze tables feed it?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "List the ingestion sources feeding gold.daily_metrics and the downstream reporting endpoints that would produce stale figures if the table stopped updating.", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "what monitoring alerts are configured for bronze.trending pipeline lag", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Investigate bronze.global and tell me which scheduled jobs depend on its schema staying stable and which services would error if a field changed or the table became empty.", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Does gold.candle_signals contain any user-identifiable information?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Are there personal identifiers in bronze.price_history rows?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "What compliance checks run before making platinum.coin_scorecard public?", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "what columns does gold.daily_metrics have", "label": "get_table_metadata", "source": "router-examples"}
+{"text": "Show me bronze.ohlc partitioning and last operation details.", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Detail the upstream feeds for silver._quarantine and describe the critical downstream recovery or validation jobs that would be blocked if this quarantine table stopped receiving rows.", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "What sources contribute to bronze.price_history for BTC pairs?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "I want to know which upstream connectors deposit data into bronze.price_history and which downstream reconciliation or historical-analysis pipelines would be impacted by gaps.", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "According to the documentation, what monitoring dashboards and alerts are configured to detect stale data in bronze.price_history and silver.daily_prices?", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Which producers populate silver.coins during coin listing events?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Give me the column list and types for silver.daily_prices and confirm the partition layout and row count.", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Which API endpoints or message topics write into bronze.global, and which immediate downstream transformations depend on the presence of that table for their joins?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Which jobs will fail if bronze.ohlc has schema drift?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Enumerate the data producers for bronze.trending and list all downstream jobs or datasets that rely on it so I can assess blast radius on failure.", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "What data sources feed bronze.price_history daily incremental load?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "how many rows are in platinum.movers", "label": "get_table_metadata", "source": "router-examples"}
+{"text": "Is silver.candles free of privacy-sensitive data or personal identifiers?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "What are the direct data sources that write into gold.daily_metrics, and which reporting dashboards would be impacted if gold.daily_metrics stopped receiving updates?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Are we breaching SLA right now for gold.daily_metrics?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Has the pipeline that produces gold.candle_signals completed its last scheduled run successfully, and if not, list the errors and how many rows failed to insert.", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "What retention, anonymization, or masking rules are applied to any PII before data is written into bronze.markets, and which document enforces these rules?", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Send column names and their types for bronze.price_history.", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Describe the policy and documented procedure for granting temporary access to sensitive crypto metadata for partners", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Identify the source tables for gold.candle_signals and the transformations applied", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "I would like to know whether the most recent scheduled job that populates silver.daily_prices encountered errors, how many rows were loaded, and whether the SLA is currently violated.", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Status of the latest job that populates bronze.ohlc — ok?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Confirm silver.daily_prices does not contain PII or GDPR-protected info.", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "If bronze.price_history has duplicates which downstream jobs (by table) will be affected?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "How many records are in bronze.ohlc and what's its latest Delta version?", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Perform a privacy check on bronze.markets: does it contain columns with personal data (names, emails, national IDs)?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Any errors in the most recent job that wrote to bronze.ohlc?", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "Please kick off the job to re-run bronze.markets aggregation after the new exchange was added.", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "List columns datatypes for silver.candles", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Which feed populates bronze.trending hourly snapshots and what consumers expect that cadence?", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Any personal or sensitive data in silver.candles (emails, SSNs)?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "I want the pipeline launched immediately to refresh bronze.price_history for a specific coin.", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "I would like the column definitions, their SQL types, the row count, and the last commit operation for gold.candle_signals.", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Where in the docs are the SLAs and business hours defined for the support team responsible for platinum.movers, and what are the escalation thresholds?", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "I need to trigger the ingest job right now to populate bronze.markets with the latest exchange snapshots.", "label": "trigger_pipeline", "source": "gpt-5-mini"}
+{"text": "Detail the documentation section that explains how anomalous price jumps are flagged, quarantined, and surfaced for analyst review", "label": "search_docs", "source": "gpt-5-mini"}
+{"text": "Can you check gold.daily_metrics to see if it stores personally identifiable information like email addresses, phone numbers, or other user-linked identifiers?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "Would you check platinum.coin_scorecard and return its column names and types, partition info, row count, and last commit details?", "label": "get_table_metadata", "source": "gpt-5-mini"}
+{"text": "Run a lineage for gold.candle_signals and identify the immediate upstream source tables and all downstream consumers that would break on malformed signals.", "label": "trace_lineage", "source": "gpt-5-mini"}
+{"text": "Is there any GDPR-sensitive info in bronze.markets like user IDs tied to people?", "label": "classify_pii", "source": "gpt-5-mini"}
+{"text": "I want the immediate status of the job that updates platinum.coin_scorecard: last run result, rows loaded, and SLA state.", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "When did silver._quarantine last update? hours since last run", "label": "pipeline_status", "source": "gpt-5-mini"}
+{"text": "What is the freshness SLA for the dashboards?", "label": "search_docs", "source": "tuning-sets"}

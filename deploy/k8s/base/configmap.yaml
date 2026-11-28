@@ -1,0 +1,10 @@
+# Non-secret settings. Azure keys go in a Secret named de-assistant-secrets (see README), never here.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: de-assistant-config
+data:
+  CHROMA_DIR: /tmp/chroma
+  HF_HOME: /tmp/hf
+  AZURE_OPENAI_CHAT_DEPLOYMENT: chat
+  AZURE_OPENAI_CHAT_MODEL: gpt-5-mini

@@ -1,0 +1,693 @@
+{
+  "tfidf_logreg": {
+    "model": "TF-IDF (word 1-2 + char 3-5 grams) + logistic regression",
+    "train_size": 610,
+    "val_accuracy": 0.9815,
+    "human_val_accuracy": 0.925,
+    "test": {
+      "accuracy": 0.8667,
+      "macro_f1": 0.8702,
+      "confusion_matrix": {
+        "labels": [
+          "search_docs",
+          "get_table_metadata",
+          "classify_pii",
+          "trace_lineage",
+          "pipeline_status",
+          "trigger_pipeline"
+        ],
+        "rows_true_cols_pred": [
+          [
+            18,
+            1,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            2,
+            17,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            2,
+            17,
+            0,
+            0,
+            0
+          ],
+          [
+            3,
+            0,
+            0,
+            17,
+            0,
+            0
+          ],
+          [
+            3,
+            0,
+            0,
+            0,
+            16,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            19
+          ]
+        ]
+      }
+    },
+    "latency_ms_p50_cpu": 0.64,
+    "misses": [
+      {
+        "q": "Is it safe to run the pipeline twice?",
+        "want": "search_docs",
+        "got": "trigger_pipeline"
+      },
+      {
+        "q": "What lineage columns does bronze add?",
+        "want": "search_docs",
+        "got": "get_table_metadata"
+      },
+      {
+        "q": "What fields does bronze.global contain?",
+        "want": "get_table_metadata",
+        "got": "classify_pii"
+      },
+      {
+        "q": "What is the row count of gold.daily_metrics?",
+        "want": "get_table_metadata",
+        "got": "search_docs"
+      },
+      {
+        "q": "What fields are in platinum.movers?",
+        "want": "get_table_metadata",
+        "got": "search_docs"
+      },
+      {
+        "q": "Is silver.candles safe to share from a privacy view?",
+        "want": "classify_pii",
+        "got": "search_docs"
+      },
+      {
+        "q": "Classify the columns of silver.daily_prices for PII",
+        "want": "classify_pii",
+        "got": "get_table_metadata"
+      },
+      {
+        "q": "Tag PII columns in gold.daily_metrics",
+        "want": "classify_pii",
+        "got": "get_table_metadata"
+      },
+      {
+        "q": "Trace silver.coins back to the API",
+        "want": "trace_lineage",
+        "got": "search_docs"
+      },
+      {
+        "q": "What is the impact of a bad load in bronze.ohlc?",
+        "want": "trace_lineage",
+        "got": "search_docs"
+      },
+      {
+        "q": "Where do the rows in platinum.movers come from?",
+        "want": "trace_lineage",
+        "got": "search_docs"
+      },
+      {
+        "q": "How healthy is the pipeline?",
+        "want": "pipeline_status",
+        "got": "search_docs"
+      },
+      {
+        "q": "Is the dashboard data fresh?",
+        "want": "pipeline_status",
+        "got": "search_docs"
+      },
+      {
+        "q": "Is the pipeline stale?",
+        "want": "pipeline_status",
+        "got": "trigger_pipeline"
+      },
+      {
+        "q": "What's the pipeline status?",
+        "want": "pipeline_status",
+        "got": "search_docs"
+      },
+      {
+        "q": "Run it again with the existing landing data",
+        "want": "trigger_pipeline",
+        "got": "pipeline_status"
+      }
+    ]
+  },
+  "qwen2.5-0.5b-lora-r8": {
+    "model": "Qwen/Qwen2.5-0.5B + LoRA (r=8, alpha=16, q/k/v/o projections) + classification head",
+    "trainable_params": 1086720,
+    "total_params": 495124864,
+    "trainable_pct": 0.219,
+    "train_size": 641,
+    "epochs": 3,
+    "best_epoch": 3,
+    "best_val_accuracy": 0.9292,
+    "train_minutes": 5.4,
+    "device": "mps",
+    "test": {
+      "accuracy": 0.775,
+      "macro_f1": 0.773,
+      "confusion_matrix": {
+        "labels": [
+          "search_docs",
+          "get_table_metadata",
+          "classify_pii",
+          "trace_lineage",
+          "pipeline_status",
+          "trigger_pipeline"
+        ],
+        "rows_true_cols_pred": [
+          [
+            13,
+            0,
+            1,
+            3,
+            3,
+            0
+          ],
+          [
+            0,
+            16,
+            1,
+            2,
+            1,
+            0
+          ],
+          [
+            1,
+            5,
+            14,
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            3,
+            2,
+            13,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            0,
+            18,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            19
+          ]
+        ]
+      }
+    },
+    "latency_ms_p50_mps": 53.6,
+    "latency_ms_p50_cpu": 163.9,
+    "adapter": "finetune/artifacts/qwen2.5-0.5b-lora-r8",
+    "misses": [
+      {
+        "q": "Which endpoints does the pipeline call?",
+        "want": "search_docs",
+        "got": "trace_lineage"
+      },
+      {
+        "q": "How often does the pipeline run?",
+        "want": "search_docs",
+        "got": "pipeline_status"
+      },
+      {
+        "q": "Who owns the platinum tables?",
+        "want": "search_docs",
+        "got": "classify_pii"
+      },
+      {
+        "q": "What counts as too much quarantine?",
+        "want": "search_docs",
+        "got": "trace_lineage"
+      },
+      {
+        "q": "Is it safe to run the pipeline twice?",
+        "want": "search_docs",
+        "got": "pipeline_status"
+      },
+      {
+        "q": "What lineage columns does bronze add?",
+        "want": "search_docs",
+        "got": "trace_lineage"
+      },
+      {
+        "q": "How long is the price history we fetch?",
+        "want": "search_docs",
+        "got": "pipeline_status"
+      },
+      {
+        "q": "What fields does bronze.global contain?",
+        "want": "get_table_metadata",
+        "got": "trace_lineage"
+      },
+      {
+        "q": "Is platinum.coin_scorecard partitioned?",
+        "want": "get_table_metadata",
+        "got": "classify_pii"
+      },
+      {
+        "q": "What fields are in platinum.movers?",
+        "want": "get_table_metadata",
+        "got": "trace_lineage"
+      },
+      {
+        "q": "What was the last operation on gold.daily_metrics?",
+        "want": "get_table_metadata",
+        "got": "pipeline_status"
+      },
+      {
+        "q": "Find personal information in bronze.global",
+        "want": "classify_pii",
+        "got": "get_table_metadata"
+      },
+      {
+        "q": "Classify the columns of silver.daily_prices for PII",
+        "want": "classify_pii",
+        "got": "get_table_metadata"
+      },
+      {
+        "q": "PII check on platinum.pattern_counts",
+        "want": "classify_pii",
+        "got": "get_table_metadata"
+      },
+      {
+        "q": "Look for privacy problems in silver._quarantine",
+        "want": "classify_pii",
+        "got": "get_table_metadata"
+      },
+      {
+        "q": "Run a sensitive-data scan on platinum.coin_scorecard",
+        "want": "classify_pii",
+        "got": "search_docs"
+      },
+      {
+        "q": "Tag PII columns in gold.daily_metrics",
+        "want": "classify_pii",
+        "got": "get_table_metadata"
+      },
+      {
+        "q": "Where does gold.daily_metrics come from?",
+        "want": "trace_lineage",
+        "got": "search_docs"
+      },
+      {
+        "q": "Show the lineage of platinum.coin_scorecard",
+        "want": "trace_lineage",
+        "got": "get_table_metadata"
+      },
+      {
+        "q": "Downstream consumers of silver.coins",
+        "want": "trace_lineage",
+        "got": "classify_pii"
+      },
+      {
+        "q": "Upstream sources of gold.daily_metrics",
+        "want": "trace_lineage",
+        "got": "get_table_metadata"
+      },
+      {
+        "q": "What is the impact of a bad load in bronze.ohlc?",
+        "want": "trace_lineage",
+        "got": "search_docs"
+      },
+      {
+        "q": "Lineage for gold.candle_signals please",
+        "want": "trace_lineage",
+        "got": "classify_pii"
+      },
+      {
+        "q": "Show upstream and downstream for silver.daily_prices",
+        "want": "trace_lineage",
+        "got": "get_table_metadata"
+      },
+      {
+        "q": "Give me a health check of the pipeline",
+        "want": "pipeline_status",
+        "got": "search_docs"
+      },
+      {
+        "q": "Check the pipeline status for me",
+        "want": "pipeline_status",
+        "got": "trigger_pipeline"
+      },
+      {
+        "q": "Launch a new pipeline run",
+        "want": "trigger_pipeline",
+        "got": "pipeline_status"
+      }
+    ]
+  },
+  "qwen2.5-0.5b-lora-r8-attn-lr0.0002-e6": {
+    "stage": "selected on validation, then scored on test once",
+    "train_size": 610,
+    "best_epoch": 2,
+    "best_human_val_accuracy": 0.875,
+    "best_val_accuracy": 0.8704,
+    "train_minutes": 23.2,
+    "trainable_params": 1086720,
+    "trainable_pct": 0.219,
+    "adapter": "finetune/artifacts/qwen2.5-0.5b-lora-r8-attn-lr0.0002-e6",
+    "test": {
+      "accuracy": 0.7833,
+      "macro_f1": 0.7741,
+      "confusion_matrix": {
+        "labels": [
+          "search_docs",
+          "get_table_metadata",
+          "classify_pii",
+          "trace_lineage",
+          "pipeline_status",
+          "trigger_pipeline"
+        ],
+        "rows_true_cols_pred": [
+          [
+            17,
+            0,
+            2,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            17,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            1,
+            4,
+            14,
+            0,
+            1,
+            0
+          ],
+          [
+            5,
+            6,
+            0,
+            8,
+            0,
+            1
+          ],
+          [
+            2,
+            0,
+            0,
+            0,
+            18,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            20
+          ]
+        ]
+      }
+    },
+    "latency_ms_p50_mps": 78.7,
+    "latency_ms_p50_cpu": 139.6,
+    "misses": [
+      {
+        "q": "Who owns the platinum tables?",
+        "want": "search_docs",
+        "got": "classify_pii"
+      },
+      {
+        "q": "Is it safe to run the pipeline twice?",
+        "want": "search_docs",
+        "got": "classify_pii"
+      },
+      {
+        "q": "What lineage columns does bronze add?",
+        "want": "search_docs",
+        "got": "trace_lineage"
+      },
+      {
+        "q": "What fields does bronze.global contain?",
+        "want": "get_table_metadata",
+        "got": "trace_lineage"
+      },
+      {
+        "q": "Is platinum.coin_scorecard partitioned?",
+        "want": "get_table_metadata",
+        "got": "classify_pii"
+      },
+      {
+        "q": "What was the last operation on gold.daily_metrics?",
+        "want": "get_table_metadata",
+        "got": "pipeline_status"
+      },
+      {
+        "q": "Any email addresses in bronze.trending?",
+        "want": "classify_pii",
+        "got": "pipeline_status"
+      },
+      {
+        "q": "Find personal information in bronze.global",
+        "want": "classify_pii",
+        "got": "get_table_metadata"
+      },
+      {
+        "q": "PII check on platinum.pattern_counts",
+        "want": "classify_pii",
+        "got": "get_table_metadata"
+      },
+      {
+        "q": "Look for privacy problems in silver._quarantine",
+        "want": "classify_pii",
+        "got": "get_table_metadata"
+      },
+      {
+        "q": "Run a sensitive-data scan on platinum.coin_scorecard",
+        "want": "classify_pii",
+        "got": "search_docs"
+      },
+      {
+        "q": "Tag PII columns in gold.daily_metrics",
+        "want": "classify_pii",
+        "got": "get_table_metadata"
+      },
+      {
+        "q": "Where does gold.daily_metrics come from?",
+        "want": "trace_lineage",
+        "got": "search_docs"
+      },
+      {
+        "q": "Show the lineage of platinum.coin_scorecard",
+        "want": "trace_lineage",
+        "got": "get_table_metadata"
+      },
+      {
+        "q": "Which tables feed gold.candle_signals?",
+        "want": "trace_lineage",
+        "got": "get_table_metadata"
+      },
+      {
+        "q": "Trace platinum.pattern_counts to its source",
+        "want": "trace_lineage",
+        "got": "get_table_metadata"
+      },
+      {
+        "q": "Downstream consumers of silver.coins",
+        "want": "trace_lineage",
+        "got": "search_docs"
+      },
+      {
+        "q": "Upstream sources of gold.daily_metrics",
+        "want": "trace_lineage",
+        "got": "get_table_metadata"
+      },
+      {
+        "q": "Which tables are affected if silver.candles changes?",
+        "want": "trace_lineage",
+        "got": "get_table_metadata"
+      },
+      {
+        "q": "Trace silver.coins back to the API",
+        "want": "trace_lineage",
+        "got": "search_docs"
+      },
+      {
+        "q": "What is the impact of a bad load in bronze.ohlc?",
+        "want": "trace_lineage",
+        "got": "search_docs"
+      },
+      {
+        "q": "Lineage for gold.candle_signals please",
+        "want": "trace_lineage",
+        "got": "trigger_pipeline"
+      },
+      {
+        "q": "Show upstream and downstream for silver.daily_prices",
+        "want": "trace_lineage",
+        "got": "get_table_metadata"
+      },
+      {
+        "q": "Where do the rows in platinum.movers come from?",
+        "want": "trace_lineage",
+        "got": "search_docs"
+      },
+      {
+        "q": "Give me a health check of the pipeline",
+        "want": "pipeline_status",
+        "got": "search_docs"
+      },
+      {
+        "q": "Check the pipeline status for me",
+        "want": "pipeline_status",
+        "got": "search_docs"
+      }
+    ]
+  },
+  "qwen2.5-0.5b-lora-r16-attn-lr0.0003-e6": {
+    "stage": "sweep (selected on validation only; test not scored)",
+    "train_size": 610,
+    "best_epoch": 2,
+    "best_human_val_accuracy": 0.85,
+    "best_val_accuracy": 0.9815,
+    "train_minutes": 9.0,
+    "trainable_params": 2168064,
+    "trainable_pct": 0.437,
+    "adapter": "finetune/artifacts/qwen2.5-0.5b-lora-r16-attn-lr0.0003-e6"
+  },
+  "qwen2.5-0.5b-lora-r16-all-lr0.0002-e6": {
+    "stage": "sweep (selected on validation only; test not scored)",
+    "train_size": 610,
+    "best_epoch": 1,
+    "best_human_val_accuracy": 0.85,
+    "best_val_accuracy": 0.9444,
+    "train_minutes": 13.0,
+    "trainable_params": 8803584,
+    "trainable_pct": 1.751,
+    "adapter": "finetune/artifacts/qwen2.5-0.5b-lora-r16-all-lr0.0002-e6"
+  },
+  "cascade": {
+    "rule": "threshold = lowest with zero errors on the 40 human-validation questions; gate with most coverage wins; winner scored once on the 120 test questions; deferred questions use the agent's recorded answers",
+    "gates_on_human_val": {
+      "lora": {
+        "threshold": 0.816101,
+        "human_val": {
+          "coverage": 0.725,
+          "answered_locally": 29,
+          "local_accuracy": 1.0,
+          "sent_to_agent": 11,
+          "cascade_accuracy": 1.0
+        },
+        "test": {
+          "coverage": 0.8333,
+          "answered_locally": 100,
+          "local_accuracy": 0.88,
+          "sent_to_agent": 20,
+          "cascade_accuracy": 0.9
+        }
+      },
+      "tfidf": {
+        "threshold": 0.487255,
+        "human_val": {
+          "coverage": 0.75,
+          "answered_locally": 30,
+          "local_accuracy": 1.0,
+          "sent_to_agent": 10,
+          "cascade_accuracy": 1.0
+        },
+        "test": {
+          "coverage": 0.7917,
+          "answered_locally": 95,
+          "local_accuracy": 0.9263,
+          "sent_to_agent": 25,
+          "cascade_accuracy": 0.9417
+        }
+      },
+      "agree": {
+        "threshold": 1.0,
+        "human_val": {
+          "coverage": 0.8,
+          "answered_locally": 32,
+          "local_accuracy": 1.0,
+          "sent_to_agent": 8,
+          "cascade_accuracy": 1.0
+        },
+        "test": {
+          "coverage": 0.7417,
+          "answered_locally": 89,
+          "local_accuracy": 0.9551,
+          "sent_to_agent": 31,
+          "cascade_accuracy": 0.9667
+        }
+      }
+    },
+    "winner": "agree",
+    "test": {
+      "coverage": 0.7417,
+      "answered_locally": 89,
+      "local_accuracy": 0.9551,
+      "sent_to_agent": 31,
+      "cascade_accuracy": 0.9667,
+      "llm_calls_saved_pct": 74.2,
+      "mean_latency_s": 0.451,
+      "agent_only_latency_s_p50": 1.44,
+      "tokens_per_question": 117.5,
+      "agent_only_tokens_per_question": 455
+    },
+    "misses": [
+      {
+        "q": "Tag PII columns in gold.daily_metrics",
+        "want": "classify_pii",
+        "got": "get_table_metadata"
+      },
+      {
+        "q": "Trace silver.coins back to the API",
+        "want": "trace_lineage",
+        "got": "search_docs"
+      },
+      {
+        "q": "What is the impact of a bad load in bronze.ohlc?",
+        "want": "trace_lineage",
+        "got": "search_docs"
+      },
+      {
+        "q": "Where do the rows in platinum.movers come from?",
+        "want": "trace_lineage",
+        "got": "search_docs"
+      }
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: de-assistant
+spec:
+  selector: {app: de-assistant}
+  ports:
+    - {name: http, port: 80, targetPort: http}
