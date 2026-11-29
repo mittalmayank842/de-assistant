@@ -42,6 +42,11 @@ NO_DATA = ("No pipeline data on this host: the Delta tables and run report live 
            "Docs search and lineage still work.")
 
 
+# Only these read the pipeline's Delta tables or run report. Errors in the others (docs search, lineage) are real
+# errors and must surface, not be reported as missing data.
+NEEDS_DATA = {"get_table_metadata", "classify_pii", "pipeline_status", "trigger_pipeline"}
+
+
 def run(name: str, args: dict):
     """Run a tool and count the outcome; on a host without the pipeline's data, say so instead of failing."""
     from . import config, metrics
@@ -50,7 +55,7 @@ def run(name: str, args: dict):
         metrics.TOOL_CALLS.labels(name, "ok").inc()
         return result
     except Exception:
-        if not config.LAKE.exists():
+        if name in NEEDS_DATA and not config.LAKE.exists():
             metrics.TOOL_CALLS.labels(name, "no_data").inc()
             return {"error": NO_DATA}
         metrics.TOOL_CALLS.labels(name, "error").inc()

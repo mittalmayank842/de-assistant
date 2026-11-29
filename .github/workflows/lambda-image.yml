@@ -18,11 +18,17 @@ jobs:
       - name: Boot it like Lambda, then call /health and a search that loads the baked-in model
         run: |
           docker run -d --name fn --read-only --tmpfs /tmp:rw,exec,size=512m --user 993:990 -p 8000:8000 de-assistant:lambda
-          for i in $(seq 1 60); do curl -sf localhost:8000/health && break; sleep 2; done
+          for i in $(seq 1 60); do curl -sf localhost:8000/health && break; sleep 2; done; echo
           curl -sf localhost:8000/health | grep -q '"ok":true'
           curl -sf -X POST localhost:8000/tools/search_docs -H 'content-type: application/json' \
-            -d '{"args": {"query": "how are failed runs retried"}}' > search.json
-          head -c 300 search.json; echo
+            -d '{"args": {"query": "how are failed runs retried"}}' | tee search.json | head -c 300; echo
           grep -q '"source"' search.json
       - if: always()
-        run: docker logs fn 2>&1 | tail -30
+        run: docker logs fn 2>&1 | tail -40
+      - if: failure()
+        name: On failure, find which Lambda condition breaks the search
+        run: |
+          Q="from de_assistant import rag; print('search OK:', rag.search('retries')[0]['source'])"
+          echo "-- unknown user, read-only (as on Lambda)"; docker run --rm --read-only --tmpfs /tmp:rw,exec,size=512m --user 993:990 de-assistant:lambda python -c "$Q" 2>&1 | tail -12 || true
+          echo "-- root, read-only"; docker run --rm --read-only --tmpfs /tmp:rw,exec,size=512m de-assistant:lambda python -c "$Q" 2>&1 | tail -4 || true
+          echo "-- unknown user, writable"; docker run --rm --user 993:990 de-assistant:lambda python -c "$Q" 2>&1 | tail -4 || true

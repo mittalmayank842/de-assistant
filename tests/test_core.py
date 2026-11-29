@@ -42,6 +42,18 @@ def test_tools_without_pipeline_data_return_a_clear_error(monkeypatch, tmp_path)
         assert out == {"error": api.NO_DATA}
 
 
+def test_docs_search_errors_are_not_hidden_as_missing_data(monkeypatch, tmp_path):
+    import pytest
+    from de_assistant import api
+    monkeypatch.setattr(config, "LAKE", tmp_path / "missing")
+
+    def broken(query, k=4):
+        raise RuntimeError("index broken")
+    monkeypatch.setattr(rag, "search", broken)
+    with pytest.raises(RuntimeError, match="index broken"):
+        api.run_tool("search_docs", {"query": "retries"})
+
+
 def test_azure_backend_is_off_without_config(monkeypatch):
     from de_assistant import azure_ai
     monkeypatch.setattr(azure_ai, "AOAI", ""); monkeypatch.setattr(azure_ai, "SEARCH", "")
