@@ -1,0 +1,97 @@
+name: Deploy to AWS Lambda
+# Runs after the Docker image is pushed to GHCR, like the Azure deploy. Skips until deploy/aws/setup.sh has set
+# AWS_ROLE_ARN. Builds the Lambda variant of the tested image, pushes it to ECR, creates or updates the function,
+# and smoke-tests its public function URL.
+on:
+  workflow_run:
+    workflows: ["Docker image"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+concurrency:
+  group: aws-deploy
+  cancel-in-progress: false
+permissions:
+  id-token: write   # OIDC: GitHub's short-lived token becomes an IAM role session; no AWS keys are stored
+  contents: read
+  packages: read    # pull the tested image from GHCR
+jobs:
+  deploy:
+    if: vars.AWS_ROLE_ARN != '' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    env:
+      NAME: de-assistant
+      TAG: ${{ github.event.workflow_run.head_sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+      - uses: docker/login-action@v3
+        with: {registry: ghcr.io, username: "${{ github.actor }}", password: "${{ secrets.GITHUB_TOKEN }}"}
+      - name: Build the Lambda image from the tested GHCR image and push it to ECR
+        run: |
+          IMAGE=${{ steps.ecr.outputs.registry }}/$NAME:$TAG
+          # --provenance=false: Lambda rejects the multi-manifest index that BuildKit attestations create
+          docker build -f Dockerfile.lambda --provenance=false \
+            --build-arg BASE=ghcr.io/${{ github.repository_owner }}/de-assistant:$TAG -t "$IMAGE" .
+          docker push "$IMAGE"
+          echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
+      - name: Read the Azure settings from SSM Parameter Store
+        run: |
+          aws ssm get-parameters --with-decryption --output json --names \
+            /$NAME/AZURE_OPENAI_ENDPOINT /$NAME/AZURE_OPENAI_KEY /$NAME/AZURE_SEARCH_ENDPOINT /$NAME/AZURE_SEARCH_KEY \
+            --query Parameters > params.json
+          python3 - <<'PY'
+          import json
+          params = json.load(open("params.json"))
+          assert len(params) == 4, "run deploy/aws/setup.sh first: an SSM parameter is missing"
+          for p in params:
+              if "KEY" in p["Name"]:
+                  print(f"::add-mask::{p['Value']}")
+          env = {p["Name"].rsplit("/", 1)[-1]: p["Value"] for p in params}
+          json.dump({"Variables": env}, open("env.json", "w"))
+          PY
+          rm params.json
+      - name: Create or update the function and its public URL
+        run: |
+          ROLE=arn:aws:iam::$(aws sts get-caller-identity --query Account --output text):role/$NAME-lambda
+          if aws lambda get-function --function-name "$NAME" >/dev/null 2>&1; then
+            aws lambda update-function-code --function-name "$NAME" --image-uri "$IMAGE" >/dev/null
+            aws lambda wait function-updated-v2 --function-name "$NAME"
+            aws lambda update-function-configuration --function-name "$NAME" --environment file://env.json >/dev/null
+            aws lambda wait function-updated-v2 --function-name "$NAME"
+          else
+            aws lambda create-function --function-name "$NAME" --package-type Image --code ImageUri="$IMAGE" \
+              --role "$ROLE" --memory-size 3008 --timeout 120 --architectures x86_64 \
+              --environment file://env.json >/dev/null
+            aws lambda wait function-active-v2 --function-name "$NAME"
+            # cost cap: at most 2 copies at once (new accounts with a 10-concurrency quota can't reserve; skip there)
+            aws lambda put-function-concurrency --function-name "$NAME" --reserved-concurrent-executions 2 >/dev/null \
+              || echo "reserved concurrency not set (account quota too low)"
+          fi
+          rm env.json
+          if ! aws lambda get-function-url-config --function-name "$NAME" >/dev/null 2>&1; then
+            aws lambda create-function-url-config --function-name "$NAME" --auth-type NONE >/dev/null
+          fi
+          # A public (auth NONE) URL needs two statements: InvokeFunctionUrl, plus InvokeFunction limited to calls
+          # that arrive through the URL (--invoked-via-function-url), so nobody can invoke the function directly.
+          POLICY=$(aws lambda get-policy --function-name "$NAME" --query Policy --output text 2>/dev/null || true)
+          echo "$POLICY" | grep -q '"Sid": *"public-url"' || aws lambda add-permission --function-name "$NAME" \
+            --statement-id public-url --action lambda:InvokeFunctionUrl --principal "*" --function-url-auth-type NONE >/dev/null
+          echo "$POLICY" | grep -q '"Sid": *"public-url-invoke"' || aws lambda add-permission --function-name "$NAME" \
+            --statement-id public-url-invoke --action lambda:InvokeFunction --principal "*" --invoked-via-function-url >/dev/null
+          echo "URL=$(aws lambda get-function-url-config --function-name "$NAME" --query FunctionUrl --output text)" >> "$GITHUB_ENV"
+      - name: Smoke test the function URL
+        run: |
+          for i in $(seq 1 20); do  # the first call after an update is a cold start (image pull + model load)
+            H=$(curl -sf --max-time 120 "${URL}health" || true)
+            if echo "$H" | grep -q "\"version\":\"$TAG\""; then echo "$H"; echo "live at $URL"; exit 0; fi
+            sleep 15
+          done
+          echo "the function URL never reported version $TAG: $H" && exit 1

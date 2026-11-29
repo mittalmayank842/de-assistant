@@ -170,6 +170,34 @@ and a PodDisruptionBudget. The [Kubernetes deploy test](.github/workflows/k8s.ym
 a **kind** cluster in GitHub Actions, validates the manifests against the API server, deploys, waits for the rollout,
 smoke-tests `/health`, a tool call and `/metrics` through the Service, then runs a rolling update.
 
+## Running on AWS (Lambda)
+
+The same tested container also runs on **AWS Lambda**, which fits the free tier, behind a public function URL:
+
+- [`Dockerfile.lambda`](Dockerfile.lambda) starts from the image CI already tested and adds the
+  [AWS Lambda Web Adapter](https://github.com/awslabs/aws-lambda-web-adapter). That Lambda extension turns each
+  invocation into an HTTP request to uvicorn, so the FastAPI code is unchanged. Lambda's file system is read-only
+  except `/tmp`, so the embedding model is baked into the image and caches live in `/tmp`. Start-up (torch plus the
+  model) is longer than Lambda's 10 s init window, so the adapter's async init finishes init on time and waits for
+  `/health` inside the first request instead of Lambda restarting it.
+- [`.github/workflows/lambda-image.yml`](.github/workflows/lambda-image.yml) tests that image on every pull request,
+  before anything is deployed. It boots the image the way Lambda runs it: read-only file system, an unknown non-root
+  user, only a 512 MB `/tmp` writable, model loaded offline. It then calls `/health` and a search.
+- [`deploy/aws/setup.sh`](deploy/aws/setup.sh) is run once. It creates an **ECR** repository (scan on push, last 3
+  images kept), the Lambda execution role, GitHub's **OIDC** provider and a deploy role that only this repo's `main`
+  branch can assume, with least-privilege ECR, Lambda and SSM rights. It also puts the Azure OpenAI and AI Search
+  settings in **SSM Parameter Store** as SecureStrings.
+- [`.github/workflows/aws-deploy.yml`](.github/workflows/aws-deploy.yml) runs after each image push to `main`:
+  1. assumes the role through OIDC, so no AWS keys are stored in GitHub;
+  2. builds and pushes the Lambda image to ECR;
+  3. creates or updates the function (3 GB, 120 s timeout), with a reserved concurrency of 2 as a cost cap where
+     the account's quota allows it;
+  4. creates the public function URL with two permission statements: `InvokeFunctionUrl`, plus `InvokeFunction`
+     limited to calls that arrive through the URL;
+  5. smoke-tests `/health` on the function URL.
+
+The LLM and search still come from Azure OpenAI and Azure AI Search, so both clouds serve the same answers.
+
 ## Observability
 
 `GET /metrics` serves Prometheus metrics (`src/de_assistant/metrics.py`): request count and latency histogram per
