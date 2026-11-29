@@ -8,7 +8,9 @@ FROM public.ecr.aws/awsguru/aws-lambda-adapter:1.1.0 AS adapter
 FROM ${BASE}
 COPY --from=adapter /lambda-adapter /opt/extensions/lambda-adapter
 # Lambda's file system is read-only except /tmp: bake the embedding model in, keep every cache in /tmp.
-RUN python -c "from sentence_transformers import SentenceTransformer as S; S('sentence-transformers/all-MiniLM-L6-v2').save('/opt/models/all-MiniLM-L6-v2')"
+# Lambda runs the image as a non-root user, so the saved model must be readable by everyone.
+RUN python -c "from sentence_transformers import SentenceTransformer as S; S('sentence-transformers/all-MiniLM-L6-v2').save('/opt/models/all-MiniLM-L6-v2')" \
+ && chmod -R a+rX /opt/models
 # Importing torch and loading the model takes longer than Lambda's 10 s init window. With async init the adapter
 # ends init at ~9.8 s and keeps waiting for /health inside the first request, instead of Lambda restarting init.
 ENV EMBED_MODEL=/opt/models/all-MiniLM-L6-v2 \
