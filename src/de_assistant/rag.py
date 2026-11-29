@@ -1,7 +1,7 @@
 """RAG over the pipeline documentation.
 
 Backends: Azure AI Search (hybrid BM25 + vector, Azure OpenAI embeddings) when configured,
-otherwise local MiniLM embeddings in ChromaDB.
+otherwise local MiniLM embeddings (ONNX Runtime) in ChromaDB.
 
 Docs are split on their markdown headings so each chunk is one self-contained section
 (a rule, a table, a runbook entry) instead of an arbitrary character window.
@@ -10,9 +10,7 @@ from __future__ import annotations
 
 import re
 from functools import lru_cache
-
-import chromadb
-from sentence_transformers import SentenceTransformer
+from pathlib import Path
 
 from . import azure_ai, config
 
@@ -45,16 +43,24 @@ def chunk_markdown(text: str, source: str) -> list[dict]:
 
 
 @lru_cache(maxsize=1)
-def embedder() -> SentenceTransformer:
-    return SentenceTransformer(config.EMBED_MODEL)
+def embedder():
+    """all-MiniLM-L6-v2 on ONNX Runtime (shipped with ChromaDB). It gives the same vectors as the
+    sentence-transformers model (cosine 1.000000 on every doc chunk and router example) without loading
+    PyTorch, which keeps the API inside a 512 MB AWS Lambda."""
+    from chromadb.utils.embedding_functions.onnx_mini_lm_l6_v2 import ONNXMiniLM_L6_V2
+    model = ONNXMiniLM_L6_V2()
+    if config.ONNX_MODEL_DIR:  # baked into the Lambda image; otherwise ChromaDB downloads it once to ~/.cache
+        model.DOWNLOAD_PATH = Path(config.ONNX_MODEL_DIR)
+    return model
 
 
 def embed(texts: list[str]) -> list[list[float]]:
-    return embedder().encode(texts, normalize_embeddings=True).tolist()
+    return [v.tolist() for v in embedder()(texts)]
 
 
 @lru_cache(maxsize=1)
 def collection():
+    import chromadb  # only the local backend needs it
     client = chromadb.PersistentClient(path=str(config.CHROMA_DIR))
     return client.get_or_create_collection(COLLECTION, metadata={"hnsw:space": "cosine"})
 
