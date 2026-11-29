@@ -48,13 +48,16 @@ if ! aws iam list-open-id-connect-providers --query 'OpenIDConnectProviderList[]
     --thumbprint-list 6938fd4d98bab03faadb97b34396831e3780aea1 >/dev/null
 fi
 
-# 4. Deploy role: trusted only by workflows running on this repo's main branch
+# 4. Deploy role: trusted only by workflows running on this repo's main branch. GitHub may present the subject with
+#    immutable owner/repo IDs (repo:owner@id/name@id:...) instead of names, as this repo does; trust both forms.
 DEPLOY_ROLE=$NAME-github-deploy
+OWNER_ID=$(gh api "repos/$REPO" --jq .owner.id); REPO_ID=$(gh api "repos/$REPO" --jq .id)
 TRUST=$(cat <<JSON
 {"Version":"2012-10-17","Statement":[{"Effect":"Allow",
   "Principal":{"Federated":"arn:aws:iam::$ACCOUNT:oidc-provider/$OIDC"},
   "Action":"sts:AssumeRoleWithWebIdentity",
-  "Condition":{"StringEquals":{"$OIDC:aud":"sts.amazonaws.com","$OIDC:sub":"repo:$REPO:ref:refs/heads/main"}}}]}
+  "Condition":{"StringEquals":{"$OIDC:aud":"sts.amazonaws.com","$OIDC:sub":["repo:$REPO:ref:refs/heads/main",
+    "repo:${REPO%%/*}@$OWNER_ID/${REPO##*/}@$REPO_ID:ref:refs/heads/main"]}}}]}
 JSON
 )
 if aws iam get-role --role-name "$DEPLOY_ROLE" >/dev/null 2>&1; then
