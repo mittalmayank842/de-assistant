@@ -7,14 +7,13 @@ FROM public.ecr.aws/awsguru/aws-lambda-adapter:1.1.0 AS adapter
 
 FROM ${BASE}
 COPY --from=adapter /lambda-adapter /opt/extensions/lambda-adapter
-# Lambda's file system is read-only except /tmp: bake the embedding model in, keep every cache in /tmp.
-# Lambda runs the image as a non-root user, so the saved model must be readable by everyone.
-RUN python -c "from sentence_transformers import SentenceTransformer as S; S('sentence-transformers/all-MiniLM-L6-v2').save('/opt/models/all-MiniLM-L6-v2')" \
- && chmod -R a+rX /opt/models
-# Importing torch and loading the model takes longer than Lambda's 10 s init window. With async init the adapter
-# ends init at ~9.8 s and keeps waiting for /health inside the first request, instead of Lambda restarting init.
-ENV EMBED_MODEL=/opt/models/all-MiniLM-L6-v2 \
-    HF_HUB_OFFLINE=1 \
+# Lambda's file system is read-only except /tmp, and Lambda runs the image as a non-root user: bake the MiniLM ONNX
+# model in, readable by everyone (model files can be saved owner-only), and keep every cache in /tmp.
+RUN ONNX_MODEL_DIR=/opt/models/minilm-onnx python -c "from de_assistant import rag; rag.embed(['warm up'])" \
+ && rm -f /opt/models/minilm-onnx/onnx.tar.gz && chmod -R a+rX /opt/models
+# At 512 MB Lambda gives about 0.3 vCPU, so start-up can pass the 10 s init window. With async init the adapter ends
+# init at ~9.8 s and keeps waiting for /health inside the first request, instead of Lambda restarting init.
+ENV ONNX_MODEL_DIR=/opt/models/minilm-onnx \
     HOME=/tmp \
     PYTHONDONTWRITEBYTECODE=1 \
     CHROMA_DIR=/tmp/chroma \

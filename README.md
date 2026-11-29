@@ -35,7 +35,9 @@ The same functions are served three ways:
 ## How it works
 
 - **RAG:** docs are chunked on their markdown headings (one rule or table per chunk), embedded with
-  `all-MiniLM-L6-v2` sentence-transformers and stored in **ChromaDB** with cosine distance.
+  `all-MiniLM-L6-v2` (run on **ONNX Runtime**, so the API never loads PyTorch) and stored in **ChromaDB** with
+  cosine distance. The ONNX model gives the same vectors as the sentence-transformers one (cosine 1.000000 on
+  every doc chunk and router example).
 - **Intent detection:** keyword cues decide first (e.g. "upstream", "PII", "schema"); otherwise the question
   is matched to the closest intent by embedding similarity. Table names are pulled out with a regex.
 - **Metadata without Spark:** Delta tables are read with `deltalake` (delta-rs), so the assistant stays light.
@@ -177,9 +179,10 @@ The same tested container also runs on **AWS Lambda**, which fits the free tier,
 - [`Dockerfile.lambda`](Dockerfile.lambda) starts from the image CI already tested and adds the
   [AWS Lambda Web Adapter](https://github.com/awslabs/aws-lambda-web-adapter). That Lambda extension turns each
   invocation into an HTTP request to uvicorn, so the FastAPI code is unchanged. Lambda's file system is read-only
-  except `/tmp`, so the embedding model is baked into the image and caches live in `/tmp`. Start-up (torch plus the
-  model) is longer than Lambda's 10 s init window, so the adapter's async init finishes init on time and waits for
-  `/health` inside the first request instead of Lambda restarting it.
+  except `/tmp`, so the MiniLM ONNX model is baked into the image, readable by Lambda's non-root user, and caches
+  live in `/tmp`. At 512 MB Lambda gives about 0.3 vCPU, so start-up can pass the 10 s init window. The adapter's
+  async init therefore finishes init on time and waits for `/health` inside the first request, instead of Lambda
+  restarting it.
 - [`.github/workflows/lambda-image.yml`](.github/workflows/lambda-image.yml) tests that image on every pull request,
   before anything is deployed. It boots the image the way Lambda runs it: read-only file system, an unknown non-root
   user, only a 512 MB `/tmp` writable, model loaded offline. It then calls `/health` and a search.
@@ -190,8 +193,9 @@ The same tested container also runs on **AWS Lambda**, which fits the free tier,
 - [`.github/workflows/aws-deploy.yml`](.github/workflows/aws-deploy.yml) runs after each image push to `main`:
   1. assumes the role through OIDC, so no AWS keys are stored in GitHub;
   2. builds and pushes the Lambda image to ECR;
-  3. creates or updates the function (3 GB, 120 s timeout), with a reserved concurrency of 2 as a cost cap where
-     the account's quota allows it;
+  3. creates or updates the function (512 MB, 120 s timeout), with a reserved concurrency of 2 as a cost cap where
+     the account's quota allows it. 512 MB is enough because the API never loads PyTorch: embeddings run on ONNX
+     Runtime, and the Azure path (search plus the agent) peaks at about 350 MB;
   4. creates the public function URL with two permission statements: `InvokeFunctionUrl`, plus `InvokeFunction`
      limited to calls that arrive through the URL;
   5. smoke-tests `/health` on the function URL.
