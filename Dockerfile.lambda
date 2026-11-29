@@ -1,0 +1,24 @@
+# AWS Lambda image: the same tested API image that runs on Azure and Kubernetes, plus the AWS Lambda Web Adapter.
+# The adapter is a Lambda extension that turns each invocation into an HTTP request to uvicorn on port 8000,
+# so the FastAPI code is unchanged. Built by .github/workflows/aws-deploy.yml:
+#   docker build -f Dockerfile.lambda --provenance=false --build-arg BASE=ghcr.io/<owner>/de-assistant:<sha> .
+ARG BASE=ghcr.io/mittalmayank842/de-assistant:latest
+FROM public.ecr.aws/awsguru/aws-lambda-adapter:1.1.0 AS adapter
+
+FROM ${BASE}
+COPY --from=adapter /lambda-adapter /opt/extensions/lambda-adapter
+# Lambda's file system is read-only except /tmp: bake the embedding model in, keep every cache in /tmp.
+# Lambda runs the image as a non-root user, so the saved model must be readable by everyone.
+RUN python -c "from sentence_transformers import SentenceTransformer as S; S('sentence-transformers/all-MiniLM-L6-v2').save('/opt/models/all-MiniLM-L6-v2')" \
+ && chmod -R a+rX /opt/models
+# Importing torch and loading the model takes longer than Lambda's 10 s init window. With async init the adapter
+# ends init at ~9.8 s and keeps waiting for /health inside the first request, instead of Lambda restarting init.
+ENV EMBED_MODEL=/opt/models/all-MiniLM-L6-v2 \
+    HF_HUB_OFFLINE=1 \
+    HOME=/tmp \
+    PYTHONDONTWRITEBYTECODE=1 \
+    CHROMA_DIR=/tmp/chroma \
+    PIPELINE_HOME=/nonexistent \
+    AWS_LWA_PORT=8000 \
+    AWS_LWA_READINESS_CHECK_PATH=/health \
+    AWS_LWA_ASYNC_INIT=true

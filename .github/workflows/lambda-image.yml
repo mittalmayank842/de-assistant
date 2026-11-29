@@ -1,0 +1,34 @@
+name: Lambda image test
+# Boots the AWS Lambda variant the way Lambda runs it before anything is deployed: read-only file system, an unknown
+# non-root user, only a 512 MB /tmp writable, embedding model loaded offline. The deploy itself is aws-deploy.yml.
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  boot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the API image, then the Lambda image on top of it
+        run: |
+          docker build -t de-assistant:ci .
+          docker build -f Dockerfile.lambda --provenance=false --build-arg BASE=de-assistant:ci -t de-assistant:lambda .
+      - name: Boot it like Lambda, then call /health and a search that loads the baked-in model
+        run: |
+          docker run -d --name fn --read-only --tmpfs /tmp:rw,exec,size=512m --user 993:990 -p 8000:8000 de-assistant:lambda
+          for i in $(seq 1 60); do curl -sf localhost:8000/health && break; sleep 2; done; echo
+          curl -sf localhost:8000/health | grep -q '"ok":true'
+          curl -sf -X POST localhost:8000/tools/search_docs -H 'content-type: application/json' \
+            -d '{"args": {"query": "how are failed runs retried"}}' | tee search.json | head -c 300; echo
+          grep -q '"source"' search.json
+      - if: always()
+        run: docker logs fn 2>&1 | tail -40
+      - if: failure()
+        name: On failure, find which Lambda condition breaks the search
+        run: |
+          Q="from de_assistant import rag; print('search OK:', rag.search('retries')[0]['source'])"
+          echo "-- unknown user, read-only (as on Lambda)"; docker run --rm --read-only --tmpfs /tmp:rw,exec,size=512m --user 993:990 de-assistant:lambda python -c "$Q" 2>&1 | tail -12 || true
+          echo "-- root, read-only"; docker run --rm --read-only --tmpfs /tmp:rw,exec,size=512m de-assistant:lambda python -c "$Q" 2>&1 | tail -4 || true
+          echo "-- unknown user, writable"; docker run --rm --user 993:990 de-assistant:lambda python -c "$Q" 2>&1 | tail -4 || true
