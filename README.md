@@ -130,6 +130,33 @@ when the model calls no tool or when the Azure OpenAI call fails (timeout, rate 
 fallback adds 1 to `deassist_guard_overrides_total{reason="llm_error"}` and writes an `llm_error` log line, so an
 alert can fire on it. If the answer step's LLM call fails too, `/agent` returns the raw tool result instead of an error.
 
+### Independent test set (written and labeled by two other annotators)
+
+The 120 held-out questions above were written by the author, and both routers score high on them. To test on questions
+nobody tuned for, [`evals/independent_questions.json`](evals/independent_questions.json) was built separately:
+- **Writer:** an LLM annotator that saw only a one-page brief (the 6 tools and the 14 table names) and docs 01–02. It
+  never saw the router, the prompts or the old sets. It wrote **60 questions** (10 per tool) with paraphrases, typos and
+  partial table names ("the coin scorecard"), and labeled each one.
+- **Blind labeler:** a second annotator labeled the same questions without seeing those labels. The two agreed on
+  **60 of 60** (tool and table), so every question was kept.
+
+`python evals/independent_eval.py` ([`results_independent.json`](evals/results_independent.json), the held-out run):
+
+| Router | Right tool + table | Right tool |
+| --- | --- | --- |
+| Keyword + embedding router | 35/60 (58.3%) | 35/60 |
+| **LangGraph agent, gpt-5-mini** | **52/60 (86.7%)** | 58/60 |
+
+**What failed:**
+- **6 of the agent's 8 misses were the same bug.** It picked the right tool but guessed the wrong layer for a partial
+  table name: `gold.coin_scorecard` for `platinum.coin_scorecard`, `silver.quarantine` for `silver._quarantine`.
+- **The other 2 were real routing errors.** Asked "which columns … count as personal" and "had a MERGE or OPTIMIZE
+  lately", it went to docs search.
+- **The fix:** the `check` node now snaps a table name to the one real table with the same name. The note records the
+  change, and a unit test covers it.
+- **After the fix:** the same 60 questions give 58/60 ([`results_independent_after_fix.json`](evals/results_independent_after_fix.json)).
+  This is a regression check, not a held-out score. The held-out score is the 52/60 above.
+
 ## Fine-tuned router experiment (LoRA on Qwen2.5-0.5B)
 
 Can a small model, fine-tuned on a laptop, route questions as well as the rules or the LLM agent?

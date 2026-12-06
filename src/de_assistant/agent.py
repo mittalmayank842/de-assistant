@@ -22,7 +22,7 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_core.tools import StructuredTool
 from langgraph.graph import END, START, StateGraph
 
-from . import azure_ai, llm, metrics, router, tools
+from . import azure_ai, lineage, llm, metrics, router, tools
 
 PLANNER = (
     "You route one question about a crypto market data pipeline to exactly one tool. "
@@ -103,6 +103,17 @@ def plan(state: State) -> State:
             "planned": {"tool": call["name"], "args": dict(call["args"])}}
 
 
+def snap_table(table: str) -> str | None:
+    """For a partial name the model sometimes guesses the wrong layer ("gold.coin_scorecard" for the platinum table;
+    6 of its 8 misses on the independent test set). Snap to the one real table with the same name, else None."""
+    known = sorted({t for edge in lineage.EDGES for t in edge if router.TABLE_RX.fullmatch(t)})
+    if table in known:
+        return table
+    name = table.split(".", 1)[-1].lstrip("_")
+    hits = [t for t in known if t.split(".", 1)[1].lstrip("_") == name]
+    return hits[0] if len(hits) == 1 else None
+
+
 def check(state: State) -> State:
     """Rules in code that the model cannot talk its way past."""
     q, tool, args = state["question"], state["tool"], dict(state.get("args") or {})
@@ -119,7 +130,11 @@ def check(state: State) -> State:
     elif tool in TABLE_TOOLS:
         table = str(args.get("table", "")).strip().lower()
         if router.TABLE_RX.fullmatch(table):
-            args = {"table": table}
+            real = snap_table(table)
+            if real and real != table:
+                notes.append(f"{table} is not a real table; using {real}")
+                metrics.GUARD.labels("table_snapped").inc()
+            args = {"table": real or table}
         else:
             notes.append("no valid layer.table name; docs search")
             metrics.GUARD.labels("no_table").inc()

@@ -1,0 +1,307 @@
+{
+ "how_made": "Annotator A (an LLM that saw only a one-page brief and docs 01-02, never the router, prompts or old test sets) wrote and labeled 60 questions; annotator B labeled them blind; only agreed labels are kept.",
+ "agreement": "60 of 60",
+ "questions": [
+  {
+   "q": "Did last night's scheduled run succeed?",
+   "tool": "pipeline_status",
+   "table": null
+  },
+  {
+   "q": "What's the schema of gold.daily_metrics?",
+   "tool": "get_table_metadata",
+   "table": "gold.daily_metrics"
+  },
+  {
+   "q": "Why is the bronze layer append-only instead of just overwriting each run?",
+   "tool": "search_docs",
+   "table": null
+  },
+  {
+   "q": "What feeds platinum.movers?",
+   "tool": "trace_lineage",
+   "table": "platinum.movers"
+  },
+  {
+   "q": "Does silver.coins have any PII in it?",
+   "tool": "classify_pii",
+   "table": "silver.coins"
+  },
+  {
+   "q": "Run the pipeline.",
+   "tool": "trigger_pipeline",
+   "table": null
+  },
+  {
+   "q": "What freshness SLA do we promise for the dashboard tables?",
+   "tool": "search_docs",
+   "table": null
+  },
+  {
+   "q": "how many rows are in the daily prices table in silver right now?",
+   "tool": "get_table_metadata",
+   "table": "silver.daily_prices"
+  },
+  {
+   "q": "how many hours since the last run finished?",
+   "tool": "pipeline_status",
+   "table": null
+  },
+  {
+   "q": "We're changing how bronze.ohlc gets ingested. Which downstream tables would that touch?",
+   "tool": "trace_lineage",
+   "table": "bronze.ohlc"
+  },
+  {
+   "q": "Kick off a fresh run that pulls new data from CoinGecko.",
+   "tool": "trigger_pipeline",
+   "table": null
+  },
+  {
+   "q": "is there anything personal or sensitive in the bronze trending table?",
+   "tool": "classify_pii",
+   "table": "bronze.trending"
+  },
+  {
+   "q": "Which Delta version is the coin scorecard on at the moment?",
+   "tool": "get_table_metadata",
+   "table": "platinum.coin_scorecard"
+  },
+  {
+   "q": "Why do we annualise volatility in gold.daily_metrics with sqrt(365) and not sqrt(252)?",
+   "tool": "search_docs",
+   "table": null
+  },
+  {
+   "q": "Are we currently breaching the 24h freshness SLA?",
+   "tool": "pipeline_status",
+   "table": null
+  },
+  {
+   "q": "Can you go through the movers table and tell me which columns, if any, count as personal data?",
+   "tool": "classify_pii",
+   "table": "platinum.movers"
+  },
+  {
+   "q": "where does the pattern counts table get its data from?",
+   "tool": "trace_lineage",
+   "table": "platinum.pattern_counts"
+  },
+  {
+   "q": "Re-run the pipeline but reuse the newest landed data, don't hit the API again.",
+   "tool": "trigger_pipeline",
+   "table": null
+  },
+  {
+   "q": "CoinGecko keeps throwing 429 rate-limit errors during ingestion. What's the documented fix?",
+   "tool": "search_docs",
+   "table": null
+  },
+  {
+   "q": "What was the last operation on bronze.price_history, an append or an overwrite?",
+   "tool": "get_table_metadata",
+   "table": "bronze.price_history"
+  },
+  {
+   "q": "What depends on gold.candle_signals?",
+   "tool": "trace_lineage",
+   "table": "gold.candle_signals"
+  },
+  {
+   "q": "Can I trust the numbers on the dashboard this morning, or is the data out of date?",
+   "tool": "pipeline_status",
+   "table": null
+  },
+  {
+   "q": "Can you refresh the dashboard tables with today's data?",
+   "tool": "trigger_pipeline",
+   "table": null
+  },
+  {
+   "q": "We're about to send the daily metrics table to an outside vendor. Flag any sensitive columns in it first.",
+   "tool": "classify_pii",
+   "table": "gold.daily_metrics"
+  },
+  {
+   "q": "What makes a row end up in quarantine? Which data-quality checks do we run in silver?",
+   "tool": "search_docs",
+   "table": null
+  },
+  {
+   "q": "GDPR question: does bronze.markets hold anything that could identify an individual?",
+   "tool": "classify_pii",
+   "table": "bronze.markets"
+  },
+  {
+   "q": "list the columns + data types for silver candles",
+   "tool": "get_table_metadata",
+   "table": "silver.candles"
+  },
+  {
+   "q": "Do a dry run of the pipeline first so I can see what it would do.",
+   "tool": "trigger_pipeline",
+   "table": null
+  },
+  {
+   "q": "is anything built on top of silver.coins? want to know before I change it",
+   "tool": "trace_lineage",
+   "table": "silver.coins"
+  },
+  {
+   "q": "any errors in the logs from the recent runs?",
+   "tool": "pipeline_status",
+   "table": null
+  },
+  {
+   "q": "Run a DESCRIBE on bronze.global for me, I need the column types and the row count.",
+   "tool": "get_table_metadata",
+   "table": "bronze.global"
+  },
+  {
+   "q": "How does the coin scorecard decide whether a coin is low, medium or high risk?",
+   "tool": "search_docs",
+   "table": null
+  },
+  {
+   "q": "Dry run looked fine. Go ahead and run the pipeline for real, confirmed.",
+   "tool": "trigger_pipeline",
+   "table": null
+  },
+  {
+   "q": "Walk me back from the coin scorecard to the raw API data. What tables sit in between?",
+   "tool": "trace_lineage",
+   "table": "platinum.coin_scorecard"
+  },
+  {
+   "q": "run a pii scan on silver.daily_prices",
+   "tool": "classify_pii",
+   "table": "silver.daily_prices"
+  },
+  {
+   "q": "Give me the row counts for each layer, bronze through platinum.",
+   "tool": "pipeline_status",
+   "table": null
+  },
+  {
+   "q": "If I rename a column in silver.candles, what else breaks?",
+   "tool": "trace_lineage",
+   "table": "silver.candles"
+  },
+  {
+   "q": "If a column turns out to hold personal data, what are we required to do with it? Mask it, drop it, lock down access?",
+   "tool": "search_docs",
+   "table": null
+  },
+  {
+   "q": "Which columns in the coin scorecard would be classed as sensitive data?",
+   "tool": "classify_pii",
+   "table": "platinum.coin_scorecard"
+  },
+  {
+   "q": "Has the candle signals table had a MERGE or OPTIMIZE lately, or was the last thing just a plain write?",
+   "tool": "get_table_metadata",
+   "table": "gold.candle_signals"
+  },
+  {
+   "q": "quick health check on the pipeline pls",
+   "tool": "pipeline_status",
+   "table": null
+  },
+  {
+   "q": "I pushed a fix to the volatility calc in gold. Rebuild gold and platinum from the data we already landed, no new API calls.",
+   "tool": "trigger_pipeline",
+   "table": null
+  },
+  {
+   "q": "The quarantine table keeps the raw rows that failed checks. Could any of its columns hold personal info?",
+   "tool": "classify_pii",
+   "table": "silver._quarantine"
+  },
+  {
+   "q": "whats the diff between a normal run and a --reuse run? when should i use which",
+   "tool": "search_docs",
+   "table": null
+  },
+  {
+   "q": "trigerr the pipline again pls",
+   "tool": "trigger_pipeline",
+   "table": null
+  },
+  {
+   "q": "How many rows are sitting in silver._quarantine, and what Delta version is it at?",
+   "tool": "get_table_metadata",
+   "table": "silver._quarantine"
+  },
+  {
+   "q": "waht are the upstream tables for gold.daily_metrics",
+   "tool": "trace_lineage",
+   "table": "gold.daily_metrics"
+  },
+  {
+   "q": "The dashboards look frozen since yesterday. Did the pipeline actually run, or did it error out?",
+   "tool": "pipeline_status",
+   "table": null
+  },
+  {
+   "q": "Which CoinGecko endpoints does the pipeline call on every run?",
+   "tool": "search_docs",
+   "table": null
+  },
+  {
+   "q": "If bronze.markets stops loading, which tables and dashboards downstream go stale?",
+   "tool": "trace_lineage",
+   "table": "bronze.markets"
+  },
+  {
+   "q": "when did the pipline last finish succesfully?",
+   "tool": "pipeline_status",
+   "table": null
+  },
+  {
+   "q": "whats the curent delta version of the pattern counts table",
+   "tool": "get_table_metadata",
+   "table": "platinum.pattern_counts"
+  },
+  {
+   "q": "The scheduler skipped today's slot, can you start the daily job manually?",
+   "tool": "trigger_pipeline",
+   "table": null
+  },
+  {
+   "q": "For the data-protection audit: label each column of bronze.global as PII or non-PII.",
+   "tool": "classify_pii",
+   "table": "bronze.global"
+  },
+  {
+   "q": "How big is the trending table in bronze? Row count is fine.",
+   "tool": "get_table_metadata",
+   "table": "bronze.trending"
+  },
+  {
+   "q": "We're past the SLA, just rerun the whole thing with fresh data.",
+   "tool": "trigger_pipeline",
+   "table": null
+  },
+  {
+   "q": "The silver write failed with a Delta schema mismatch error. How do we normally recover from that?",
+   "tool": "search_docs",
+   "table": null
+  },
+  {
+   "q": "privacy reveiw: anything identifying in the ohlc bronze table?",
+   "tool": "classify_pii",
+   "table": "bronze.ohlc"
+  },
+  {
+   "q": "Is anything broken in the pipeline right now?",
+   "tool": "pipeline_status",
+   "table": null
+  },
+  {
+   "q": "who reads from bronze.price_history?",
+   "tool": "trace_lineage",
+   "table": "bronze.price_history"
+  }
+ ],
+ "dropped_disagreements": []
+}

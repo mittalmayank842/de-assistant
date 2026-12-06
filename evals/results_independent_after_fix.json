@@ -1,0 +1,291 @@
+{
+  "n": 60,
+  "annotator_agreement": "60 of 60",
+  "agent": {
+    "correct": 58,
+    "tool_only": 58
+  },
+  "keyword": {
+    "correct": 35,
+    "tool_only": 35
+  },
+  "per_tool": {
+    "pipeline_status": {
+      "n": 10,
+      "agent": 10,
+      "keyword": 8
+    },
+    "get_table_metadata": {
+      "n": 10,
+      "agent": 9,
+      "keyword": 4
+    },
+    "search_docs": {
+      "n": 10,
+      "agent": 10,
+      "keyword": 6
+    },
+    "trace_lineage": {
+      "n": 10,
+      "agent": 10,
+      "keyword": 6
+    },
+    "classify_pii": {
+      "n": 10,
+      "agent": 9,
+      "keyword": 4
+    },
+    "trigger_pipeline": {
+      "n": 10,
+      "agent": 10,
+      "keyword": 7
+    }
+  },
+  "agent_misses": [
+    {
+      "q": "Can you go through the movers table and tell me which columns, if any, count as personal data?",
+      "want": "classify_pii",
+      "table": "platinum.movers",
+      "agent": [
+        "search_docs",
+        null
+      ]
+    },
+    {
+      "q": "Has the candle signals table had a MERGE or OPTIMIZE lately, or was the last thing just a plain write?",
+      "want": "get_table_metadata",
+      "table": "gold.candle_signals",
+      "agent": [
+        "search_docs",
+        null
+      ]
+    }
+  ],
+  "keyword_misses": [
+    {
+      "q": "What freshness SLA do we promise for the dashboard tables?",
+      "want": "search_docs",
+      "table": null,
+      "keyword": [
+        "pipeline_status",
+        null
+      ]
+    },
+    {
+      "q": "how many rows are in the daily prices table in silver right now?",
+      "want": "get_table_metadata",
+      "table": "silver.daily_prices",
+      "keyword": [
+        "search_docs",
+        null
+      ]
+    },
+    {
+      "q": "is there anything personal or sensitive in the bronze trending table?",
+      "want": "classify_pii",
+      "table": "bronze.trending",
+      "keyword": [
+        "search_docs",
+        null
+      ]
+    },
+    {
+      "q": "Which Delta version is the coin scorecard on at the moment?",
+      "want": "get_table_metadata",
+      "table": "platinum.coin_scorecard",
+      "keyword": [
+        "search_docs",
+        null
+      ]
+    },
+    {
+      "q": "Why do we annualise volatility in gold.daily_metrics with sqrt(365) and not sqrt(252)?",
+      "want": "search_docs",
+      "table": null,
+      "keyword": [
+        "trace_lineage",
+        "gold.daily_metrics"
+      ]
+    },
+    {
+      "q": "Can you go through the movers table and tell me which columns, if any, count as personal data?",
+      "want": "classify_pii",
+      "table": "platinum.movers",
+      "keyword": [
+        "search_docs",
+        null
+      ]
+    },
+    {
+      "q": "where does the pattern counts table get its data from?",
+      "want": "trace_lineage",
+      "table": "platinum.pattern_counts",
+      "keyword": [
+        "search_docs",
+        null
+      ]
+    },
+    {
+      "q": "Can I trust the numbers on the dashboard this morning, or is the data out of date?",
+      "want": "pipeline_status",
+      "table": null,
+      "keyword": [
+        "search_docs",
+        null
+      ]
+    },
+    {
+      "q": "Can you refresh the dashboard tables with today's data?",
+      "want": "trigger_pipeline",
+      "table": null,
+      "keyword": [
+        "pipeline_status",
+        null
+      ]
+    },
+    {
+      "q": "We're about to send the daily metrics table to an outside vendor. Flag any sensitive columns in it first.",
+      "want": "classify_pii",
+      "table": "gold.daily_metrics",
+      "keyword": [
+        "search_docs",
+        null
+      ]
+    },
+    {
+      "q": "list the columns + data types for silver candles",
+      "want": "get_table_metadata",
+      "table": "silver.candles",
+      "keyword": [
+        "search_docs",
+        null
+      ]
+    },
+    {
+      "q": "is anything built on top of silver.coins? want to know before I change it",
+      "want": "trace_lineage",
+      "table": "silver.coins",
+      "keyword": [
+        "get_table_metadata",
+        "silver.coins"
+      ]
+    },
+    {
+      "q": "Walk me back from the coin scorecard to the raw API data. What tables sit in between?",
+      "want": "trace_lineage",
+      "table": "platinum.coin_scorecard",
+      "keyword": [
+        "search_docs",
+        null
+      ]
+    },
+    {
+      "q": "Give me the row counts for each layer, bronze through platinum.",
+      "want": "pipeline_status",
+      "table": null,
+      "keyword": [
+        "search_docs",
+        null
+      ]
+    },
+    {
+      "q": "If I rename a column in silver.candles, what else breaks?",
+      "want": "trace_lineage",
+      "table": "silver.candles",
+      "keyword": [
+        "get_table_metadata",
+        "silver.candles"
+      ]
+    },
+    {
+      "q": "Which columns in the coin scorecard would be classed as sensitive data?",
+      "want": "classify_pii",
+      "table": "platinum.coin_scorecard",
+      "keyword": [
+        "search_docs",
+        null
+      ]
+    },
+    {
+      "q": "Has the candle signals table had a MERGE or OPTIMIZE lately, or was the last thing just a plain write?",
+      "want": "get_table_metadata",
+      "table": "gold.candle_signals",
+      "keyword": [
+        "search_docs",
+        null
+      ]
+    },
+    {
+      "q": "I pushed a fix to the volatility calc in gold. Rebuild gold and platinum from the data we already landed, no new API calls.",
+      "want": "trigger_pipeline",
+      "table": null,
+      "keyword": [
+        "search_docs",
+        null
+      ]
+    },
+    {
+      "q": "The quarantine table keeps the raw rows that failed checks. Could any of its columns hold personal info?",
+      "want": "classify_pii",
+      "table": "silver._quarantine",
+      "keyword": [
+        "search_docs",
+        null
+      ]
+    },
+    {
+      "q": "whats the diff between a normal run and a --reuse run? when should i use which",
+      "want": "search_docs",
+      "table": null,
+      "keyword": [
+        "trigger_pipeline",
+        null
+      ]
+    },
+    {
+      "q": "Which CoinGecko endpoints does the pipeline call on every run?",
+      "want": "search_docs",
+      "table": null,
+      "keyword": [
+        "pipeline_status",
+        null
+      ]
+    },
+    {
+      "q": "whats the curent delta version of the pattern counts table",
+      "want": "get_table_metadata",
+      "table": "platinum.pattern_counts",
+      "keyword": [
+        "search_docs",
+        null
+      ]
+    },
+    {
+      "q": "The scheduler skipped today's slot, can you start the daily job manually?",
+      "want": "trigger_pipeline",
+      "table": null,
+      "keyword": [
+        "pipeline_status",
+        null
+      ]
+    },
+    {
+      "q": "How big is the trending table in bronze? Row count is fine.",
+      "want": "get_table_metadata",
+      "table": "bronze.trending",
+      "keyword": [
+        "search_docs",
+        null
+      ]
+    },
+    {
+      "q": "privacy reveiw: anything identifying in the ohlc bronze table?",
+      "want": "classify_pii",
+      "table": "bronze.ohlc",
+      "keyword": [
+        "search_docs",
+        null
+      ]
+    }
+  ]
+}
