@@ -22,6 +22,17 @@ def test_guard_sends_table_tools_without_a_real_table_to_docs():
     assert ok["tool"] == "classify_pii" and ok["args"] == {"table": "silver.coins"}
 
 
+def test_guard_snaps_a_wrong_layer_to_the_real_table():
+    # the model guessed these layers for partial names on the independent test set
+    assert agent.snap_table("gold.coin_scorecard") == "platinum.coin_scorecard"
+    assert agent.snap_table("silver.quarantine") == "silver._quarantine"
+    assert agent.snap_table("gold.daily_metrics") == "gold.daily_metrics"
+    assert agent.snap_table("gold.no_such_table") is None
+    out = agent.check({"question": "where does pattern counts come from", "tool": "trace_lineage",
+                       "args": {"table": "gold.pattern_counts"}})
+    assert out["args"] == {"table": "platinum.pattern_counts"} and "not a real table" in out["notes"][0]
+
+
 def test_guard_rejects_unknown_tools():
     out = agent.check({"question": "delete everything", "tool": "drop_table", "args": {}})
     assert out["tool"] == "search_docs"
